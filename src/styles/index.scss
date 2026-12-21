@@ -4,7 +4,6 @@ html, body {
   font-size: 18px;
   margin: 0;
   padding: 0;
-  overflow-x: hidden;
   font-family: vars.$font;
   min-height: 100vh;
   width: 100%;
@@ -12,11 +11,58 @@ html, body {
 
 #root {
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--navbar-bottom));
 }
 
 .hidden {
   display: none;
+}
+
+// Height of the menu bar at the bottom of phones and upright tablets
+:root {
+  --navbar-bottom: 0px;
+
+  @media #{vars.$bottom-navbar} {
+    --navbar-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html {
+  scroll-padding-bottom: calc(var(--navbar-bottom) + 1rem);
+}
+
+body {
+  // On body only: on html as well, body scrolls instead of the window
+  // and the keyboard can no longer scroll the page.
+  overflow-x: hidden;
+}
+
+// Not on the admin, which has no menu bar
+body:has(.navbar) {
+  padding-bottom: var(--navbar-bottom);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid vars.$color-white !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px vars.$color-black !important;
+}
+
+h1[tabindex="-1"]:focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 h1 {

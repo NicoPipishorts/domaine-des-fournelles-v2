@@ -6,7 +6,6 @@
   
       display: flex;
       flex-direction: column;
-      padding-bottom: calc(100vw/5);
     
       color: vars.$color-white;
       font-size: 2rem;
@@ -45,8 +44,10 @@
 
       }
 
+      // the logo above already shows the name
       h1 {
-        display: none;
+        position: absolute;
+        clip-path: inset(50%);
       }
 
       p {
@@ -67,7 +68,7 @@
         width: 100%;
 
         &--right {
-          justify-content: flex-end!important;
+          justify-content: flex-start;
         }
 
       }
@@ -80,7 +81,7 @@
 
       &--p2 {
 
-        text-align: right;
+        text-align: left;
 
       }
 
@@ -150,7 +151,7 @@
 
       p {
         font-size: 1rem;
-        font-weight:300;
+        font-weight: 400;
       }
     
     }
@@ -170,41 +171,6 @@
 
   }
 
-  .modal-photos {
-  
-    &__container {
-  
-      left: 0;
-      top: 0;
-      padding-top: 10px;
-  
-    }
-  
-    &__content {
-  
-      position: relative;
-  
-    }
-  
-    &__photo {
-  
-      width: 70vw;
-      border-radius: .8rem;
-      box-shadow: 0 0 35px rgba(vars.$color-black, 0.5);
-  
-    }
-  
-    &__close {
-      top: -25px;
-      right: -25px;
-      width: 1.5rem;
-      height: 1.5rem;
-      font-size: .9rem;
-      font-weight: 900;
-  
-    }
-  
-  }
 
 }
 
@@ -223,7 +189,7 @@
 
       p {
         font-size: .9rem;
-        font-weight:300;
+        font-weight: 400;
       }
     
     }
@@ -241,40 +207,17 @@
 
   }
 
-  .modal-photos {
-  
-    &__container {
-  
-      left: 0;
-      top: 0;
-      padding-top: 10px;
-  
-    }
-  
-    &__content {
-  
-      position: relative;
-  
-    }
-  
-    &__photo {
-  
-      width: 70vw;
-      border-radius: .8rem;
-      box-shadow: 0 0 35px rgba(vars.$color-black, 0.5);
-  
-    }
-  
-    &__close {
-      top: -40px;
-      right: -40px;
-      width: 1.8rem;
-      height: 1.8rem;
-      font-size: 1.1rem;
-      font-weight: 900;
-  
-    }
-  
-  }
 
+}
+@media only screen and (min-width: 481px) and (max-width: 900px) and (orientation: portrait) {
+  .domainepage__section-text { padding-left: 2rem; }
+}
+
+// Too low for two areas that scroll on their own: the whole page scrolls
+@media only screen and (min-width: 481px) and (max-height: 600px) {
+  .domainepage__section-text, .domainepage__section-photos {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
 }

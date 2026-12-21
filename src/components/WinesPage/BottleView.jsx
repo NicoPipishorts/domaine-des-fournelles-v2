@@ -1,18 +1,18 @@
 // -- IMPORT NPM
+import { Link } from 'react-router-dom';
 
 // --  IMPORT COMPONENTS
 import DotRating from './DotRating';
-import PageLogo from '../App/PageLogo';
 
 // -- IMPORT ASSETS
 import './styles.scss';
 import Data from "../../data";
 
+// Bottles whose name exists as an image. Not CDB: its image reads "Côte de Bourilly".
 const titleVisualBottles = new Set([
   'Elixir',
   'Godefroy',
   'Brouilly',
-  'CDB',
   'BlancDeGamay',
   'Passion',
   'SansArtifice',
@@ -57,7 +57,7 @@ const BottleWiew = ( {
       data-wine-name={localizedWineName}
     >
 
-      <PageLogo className="winespage__logo" />
+      <h1 className="visually-hidden">{localizedWineName}</h1>
 
       <div className={`winespage__bottles`}>
       
@@ -78,7 +78,11 @@ const BottleWiew = ( {
       
         <article className={`winespage__bottles--info-container winespage__bottles--info-container-${bottle}`}>
       
-          <div className={`winespage__bottles--info-title winespage__bottles--info-title-${bottle}`}>
+          <div
+            aria-hidden="true"
+            className={`winespage__bottles--info-title winespage__bottles--info-title-${hasTitleVisual ? bottle : 'textual'}`}
+          >
+            {hasTitleVisual ? null : <span>{localizedWineName}</span>}
           </div>
       
           <p className={`${bottle}`}>
@@ -86,20 +90,22 @@ const BottleWiew = ( {
             <br />
             {desc[lang]}
           </p>
+
+          <Link className="winespage__order" to={`/boutique#${bottle}`}>{Data.winesPage.order[lang]}</Link>
           
-          <p className={`${bottle}`}>
+          <div className={`winespage__pairing ${bottle}`}>
             <em>{Data.winesPage.accord[lang]}</em> 
-            <br /> 
+            
             <ul className="winespage__bottles--info__association-list">
             {
             assocArray.map((assoc) => (
-              <li>{assoc}</li>
+              <li key={assoc}>{assoc}</li>
             ))
             }
             </ul>
-          </p> 
+          </div> 
       
-          <h3 className={`${bottle}`}>{Data.winesPage.info.title[lang]}</h3>
+          <h2 className={`${bottle}`}>{Data.winesPage.info.title[lang]}</h2>
 
           <aside>
             <ul className={`${bottle}`}>
@@ -109,7 +115,7 @@ const BottleWiew = ( {
               <li><em className={`${bottle}`}>{Data.winesPage.info.cepage[lang]}</em> : {cepage}</li>
               <li><em className={`${bottle}`}>{Data.winesPage.info.temp[lang]}</em> : {temp}</li>
               <li><em className={`${bottle}`}>{Data.winesPage.info.condition[lang]}</em> : {conditionnement}</li>
-              <li><em className={`${bottle}`}>{Data.winesPage.info.garde[lang]}</em> : {garde}</li>
+              {garde ? <li><em className={`${bottle}`}>{Data.winesPage.info.garde[lang]}</em> : {garde}</li> : null}
               <li><em className={`${bottle}`}>{Data.winesPage.info.details[lang]}</em> : 
                 <ul>
                   {dots}

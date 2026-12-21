@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import NavBar from '../NavBar';
+import PageLogo from '../App/PageLogo';
 import './styles.scss';
 
 import logo from '../../assets/images/PageLogo-B.png';
@@ -61,7 +62,6 @@ const content = {
     backButton: 'Retour',
     continueButton: 'Continuer',
     pricePending: 'Prix communiqué au retour du domaine.',
-    totalBottles: 'bouteilles',
     fieldFirstName: 'Prénom',
     fieldLastName: 'Nom',
     fieldEmail: 'E-mail',
@@ -72,6 +72,13 @@ const content = {
     fieldNotes: 'Informations complémentaires',
     requestHint: 'Aucun paiement en ligne. Vous recevrez une confirmation manuelle du domaine.',
     productFallback: 'Visuel produit',
+    price: 'Prix',
+    addOne: 'Ajouter une bouteille :',
+    removeOne: 'Retirer une bouteille :',
+    removeAll: 'Supprimer du panier :',
+    openCart: 'Ouvrir le panier',
+    closeCart: 'Fermer le panier',
+    bottles: ['bouteille', 'bouteilles'],
   },
   en: {
     eyebrow: 'Shop',
@@ -108,7 +115,6 @@ const content = {
     backButton: 'Back',
     continueButton: 'Continue',
     pricePending: 'Price confirmed by the estate after review.',
-    totalBottles: 'bottles',
     fieldFirstName: 'First name',
     fieldLastName: 'Last name',
     fieldEmail: 'Email',
@@ -119,6 +125,13 @@ const content = {
     fieldNotes: 'Additional details',
     requestHint: 'No online payment. The estate will confirm the order manually.',
     productFallback: 'Product visual',
+    price: 'Price',
+    addOne: 'Add a bottle:',
+    removeOne: 'Remove a bottle:',
+    removeAll: 'Remove from cart:',
+    openCart: 'Open the cart',
+    closeCart: 'Close the cart',
+    bottles: ['bottle', 'bottles'],
   },
 };
 
@@ -150,7 +163,7 @@ const clipText = (value, maxLength = 140) => {
     return '';
   }
 
-  return value.length > maxLength ? `${value.slice(0, maxLength).trim()}…` : value;
+  return value.length > maxLength ? `${value.slice(0, value.lastIndexOf(' ', maxLength))}…` : value;
 };
 
 const getLocalizedWineName = (wine, lang) => wine?.wineName?.[lang] || wine?.wineName?.fr || wine?.bottle || '';
@@ -162,10 +175,10 @@ const ProductCard = ({ copy, lang, wine, quantity, onAdd, onDecrease, onIncrease
   const hasImage = Boolean(productImageUrl);
 
   return (
-    <article className="boutique__card">
+    <article className="boutique__card" id={wine.bottle}>
       <div className="boutique__card-media">
         {hasImage ? (
-          <img src={productImageUrl} alt={localizedName} />
+          <img src={productImageUrl} alt="" loading="lazy" />
         ) : (
           <div className="boutique__card-placeholder">
             <img src={logo} alt={copy.productFallback} />
@@ -187,7 +200,7 @@ const ProductCard = ({ copy, lang, wine, quantity, onAdd, onDecrease, onIncrease
           </div>
           {wine.price ? (
             <div>
-              <span>Prix</span>
+              <span>{copy.price}</span>
               <strong>{wine.price}</strong>
             </div>
           ) : null}
@@ -196,17 +209,17 @@ const ProductCard = ({ copy, lang, wine, quantity, onAdd, onDecrease, onIncrease
         <div className="boutique__card-actions">
           {quantity ? (
             <div className="boutique__quantity-control">
-              <button type="button" onClick={onDecrease} aria-label={`Retirer ${localizedName}`}>
+              <button type="button" onClick={onDecrease} aria-label={`${copy.removeOne} ${localizedName}`}>
                 -
               </button>
               <span>{copy.quantity} {quantity}</span>
-              <button type="button" onClick={onIncrease} aria-label={`Ajouter ${localizedName}`}>
+              <button type="button" onClick={onIncrease} aria-label={`${copy.addOne} ${localizedName}`}>
                 +
               </button>
             </div>
           ) : (
             <button type="button" className="boutique__add-button" onClick={onAdd}>
-              {copy.addToCart}
+              {copy.addToCart}<span className="visually-hidden"> : {localizedName}</span>
             </button>
           )}
         </div>
@@ -250,15 +263,15 @@ const CartItem = ({ copy, item, wine, lang, onDecrease, onIncrease, onRemove }) 
     </div>
     <div className="boutique__cart-item-actions">
       <div className="boutique__quantity-control boutique__quantity-control--compact">
-        <button type="button" onClick={onDecrease} aria-label={`Retirer ${getLocalizedWineName(wine, lang)}`}>
+        <button type="button" onClick={onDecrease} aria-label={`${copy.removeOne} ${getLocalizedWineName(wine, lang)}`}>
           -
         </button>
         <span>{item.quantity}</span>
-        <button type="button" onClick={onIncrease} aria-label={`Ajouter ${getLocalizedWineName(wine, lang)}`}>
+        <button type="button" onClick={onIncrease} aria-label={`${copy.addOne} ${getLocalizedWineName(wine, lang)}`}>
           +
         </button>
       </div>
-      <button type="button" className="boutique__text-action" onClick={onRemove}>
+      <button type="button" className="boutique__text-action" aria-label={`${copy.removeAll} ${getLocalizedWineName(wine, lang)}`} onClick={onRemove}>
         ×
       </button>
     </div>
@@ -274,12 +287,19 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     const storedStep = readLocalStorage(CART_STEP_STORAGE_KEY, 'selection');
     return allowedSteps.includes(storedStep) ? storedStep : 'selection';
   });
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const cartDialog = useRef(null);
+  const openCart = () => cartDialog.current.showModal();
+  const closeCart = () => cartDialog.current.close();
   const [recipientEmail, setRecipientEmail] = useState(contactPageDefault.left.email);
   const [notice, setNotice] = useState('');
 
+  // "/boutique#Elixir", from a wine page, opens on that wine
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const bottle = window.location.hash.slice(1);
+
+    if (bottle) {
+      document.getElementById(bottle)?.scrollIntoView({ block: 'center' });
+    }
   }, []);
 
   useEffect(() => {
@@ -377,7 +397,7 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     changeQuantity(bottle, 1);
     setNotice('');
     setCartStep('selection');
-    setIsCartOpen(true);
+    openCart();
   };
 
   const handleRequestField = (field, value) => {
@@ -452,7 +472,9 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     { id: 'details', label: copy.stepDetails },
   ];
 
-  const currentStepIndex = steps.findIndex((step) => step.id === cartStep);
+  // An emptied cart always goes back to the first step
+  const activeStep = cartDetailed.length ? cartStep : 'selection';
+  const currentStepIndex = steps.findIndex((step) => step.id === activeStep);
 
   const goToStep = (nextStep) => {
     if (!allowedSteps.includes(nextStep)) {
@@ -464,20 +486,28 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     }
 
     setCartStep(nextStep);
+    // The button just pressed disappears with its step: move on to the title
+    requestAnimationFrame(() => {
+      cartDialog.current.scrollTop = 0;
+      cartDialog.current.querySelector('.boutique__request-head h3')?.focus();
+    });
   };
+
+  const bottleCount = `${cartCount} ${copy.bottles[cartCount > 1 ? 1 : 0]}`;
 
   return (
     <>
       <NavBar lang={lang} />
 
-      <div className="boutique__page">
+      <main className="boutique__page">
+        <PageLogo className="boutique__logo" />
         <header className="boutique__hero">
           <div className="boutique__hero-copy">
             <h1>{copy.title}</h1>
             <p>{copy.intro}</p>
           </div>
 
-          <button type="button" className="boutique__cart-trigger" onClick={() => setIsCartOpen(true)}>
+          <button type="button" className="boutique__cart-trigger" aria-label={`${copy.openCart}, ${bottleCount}`} onClick={openCart}>
             <CartIcon />
             <strong>{cartCount}</strong>
           </button>
@@ -501,18 +531,21 @@ const BoutiquePage = ({ lang = 'fr' }) => {
             );
           })}
         </section>
-      </div>
+      </main>
 
-      <div className={`boutique__cart-shell${isCartOpen ? ' boutique__cart-shell--open' : ''}`} aria-hidden={!isCartOpen}>
-        <button type="button" className="boutique__cart-backdrop" onClick={() => setIsCartOpen(false)} />
-
-        <aside className="boutique__cart-panel">
+      <dialog
+        ref={cartDialog}
+        className="boutique__cart-panel"
+        aria-labelledby="boutique-cart-title"
+        onClick={(event) => { if (event.target === event.currentTarget) closeCart(); }}
+      >
+        <div className="boutique__cart-content">
           <div className="boutique__cart-head">
             <div>
-              <h2>{copy.cartTitle}</h2>
+              <h2 id="boutique-cart-title">{copy.cartTitle}</h2>
               <p>{copy.cartSubtitle}</p>
             </div>
-            <button type="button" className="boutique__text-action" onClick={() => setIsCartOpen(false)}>
+            <button type="button" className="boutique__text-action" aria-label={copy.closeCart} onClick={closeCart}>
               ×
             </button>
           </div>
@@ -521,7 +554,8 @@ const BoutiquePage = ({ lang = 'fr' }) => {
               <button
                 key={step.id}
                 type="button"
-                className={`boutique__step${cartStep === step.id ? ' boutique__step--active' : ''}${index < currentStepIndex ? ' boutique__step--complete' : ''}`}
+                className={`boutique__step${activeStep === step.id ? ' boutique__step--active' : ''}${index < currentStepIndex ? ' boutique__step--complete' : ''}`}
+                aria-current={activeStep === step.id ? 'step' : undefined}
                 onClick={() => goToStep(step.id)}
                 disabled={!cartDetailed.length && step.id !== 'selection'}
               >
@@ -531,10 +565,10 @@ const BoutiquePage = ({ lang = 'fr' }) => {
             ))}
           </div>
 
-          {cartStep === 'selection' ? (
+          {activeStep === 'selection' ? (
             <>
               <div className="boutique__cart-summary">
-                <span>{cartCount} {copy.totalBottles}</span>
+                <span>{bottleCount}</span>
                 <button type="button" className="boutique__secondary-action" onClick={() => updateCart([])} disabled={!cartCount}>
                   {copy.clearCart}
                 </button>
@@ -542,7 +576,7 @@ const BoutiquePage = ({ lang = 'fr' }) => {
 
               <div className="boutique__step-panel">
                 <div className="boutique__request-head">
-                  <h3>{copy.step1Title}</h3>
+                  <h3 tabIndex="-1">{copy.step1Title}</h3>
                   <p>{copy.step1Intro}</p>
                 </div>
 
@@ -574,10 +608,10 @@ const BoutiquePage = ({ lang = 'fr' }) => {
             </>
           ) : null}
 
-          {cartStep === 'procedure' ? (
+          {activeStep === 'procedure' ? (
             <div className="boutique__step-panel">
               <div className="boutique__request-head">
-                <h3>{copy.step2Title}</h3>
+                <h3 tabIndex="-1">{copy.step2Title}</h3>
                 <p>{copy.step2Intro}</p>
               </div>
 
@@ -599,47 +633,47 @@ const BoutiquePage = ({ lang = 'fr' }) => {
             </div>
           ) : null}
 
-          {cartStep === 'details' ? (
+          {activeStep === 'details' ? (
             <form className="boutique__request-form boutique__step-panel" onSubmit={handleRequestSubmit}>
               <div className="boutique__request-head">
-                <h3>{copy.requestTitle}</h3>
+                <h3 tabIndex="-1">{copy.requestTitle}</h3>
                 <p>{copy.requestSubtitle}</p>
               </div>
 
               <div className="boutique__request-grid boutique__request-grid--two">
                 <label>
                   <span>{copy.fieldFirstName}</span>
-                  <input value={requestForm.firstName} onChange={(event) => handleRequestField('firstName', event.target.value)} />
+                  <input autoComplete="given-name" required value={requestForm.firstName} onChange={(event) => handleRequestField('firstName', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldLastName}</span>
-                  <input value={requestForm.lastName} onChange={(event) => handleRequestField('lastName', event.target.value)} />
+                  <input autoComplete="family-name" required value={requestForm.lastName} onChange={(event) => handleRequestField('lastName', event.target.value)} />
                 </label>
               </div>
 
               <div className="boutique__request-grid boutique__request-grid--two">
                 <label>
                   <span>{copy.fieldEmail}</span>
-                  <input type="email" value={requestForm.email} onChange={(event) => handleRequestField('email', event.target.value)} />
+                  <input type="email" autoComplete="email" required value={requestForm.email} onChange={(event) => handleRequestField('email', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldPhone}</span>
-                  <input value={requestForm.phone} onChange={(event) => handleRequestField('phone', event.target.value)} />
+                  <input type="tel" autoComplete="tel" value={requestForm.phone} onChange={(event) => handleRequestField('phone', event.target.value)} />
                 </label>
               </div>
 
               <div className="boutique__request-grid boutique__request-grid--three">
                 <label>
                   <span>{copy.fieldCity}</span>
-                  <input value={requestForm.city} onChange={(event) => handleRequestField('city', event.target.value)} />
+                  <input autoComplete="address-level2" value={requestForm.city} onChange={(event) => handleRequestField('city', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldPostalCode}</span>
-                  <input value={requestForm.postalCode} onChange={(event) => handleRequestField('postalCode', event.target.value)} />
+                  <input autoComplete="postal-code" required value={requestForm.postalCode} onChange={(event) => handleRequestField('postalCode', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldCountry}</span>
-                  <input value={requestForm.country} onChange={(event) => handleRequestField('country', event.target.value)} />
+                  <input autoComplete="country-name" required value={requestForm.country} onChange={(event) => handleRequestField('country', event.target.value)} />
                 </label>
               </div>
 
@@ -654,8 +688,6 @@ const BoutiquePage = ({ lang = 'fr' }) => {
 
               <p className="boutique__request-hint">{copy.requestHint}</p>
 
-              {notice ? <p className="boutique__notice">{notice}</p> : null}
-
               <div className="boutique__request-actions">
                 <button type="button" className="boutique__secondary-action" onClick={() => goToStep('procedure')}>
                   {copy.backButton}
@@ -667,8 +699,9 @@ const BoutiquePage = ({ lang = 'fr' }) => {
               </div>
             </form>
           ) : null}
-        </aside>
-      </div>
+          <p className="boutique__notice" role="status">{notice}</p>
+        </div>
+      </dialog>
     </>
   );
 };

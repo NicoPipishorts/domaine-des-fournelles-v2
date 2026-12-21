@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 
 // --  IMPORT COMPONENTS
 import NavBar from '../NavBar';
+import PageLogo from '../App/PageLogo';
 import BottleView from './BottleView';
 import { setCurrentWineView } from '../../actions/main';
 import { wines as fallbackWines } from '../../content/wines';
@@ -94,10 +95,6 @@ const WinesPage = ( { lang } ) => {
   }
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, []);
-
-  useEffect(() => {
     let ignore = false;
 
     if (!hasSupabaseWineReadConfig) {
@@ -150,22 +147,33 @@ const WinesPage = ( { lang } ) => {
     }, [i, wineList.length]
   );
 
+  const currentWine = wineList[i];
+
   return (
 
     <>
     <NavBar lang={lang} />
-    <div className="winespage__controls">
-      <ul>
-        <li onClick={previousSlide}></li>
-        <li onClick={nextSlide}></li>
-      </ul>
-    </div>
-
-    <div
+    <main
       className="winespage__swipe-zone"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
+      <PageLogo className="winespage__logo" />
+
+      <div className="winespage__controls">
+        <ul>
+          <li>
+            <button type="button" aria-label={Data.winesPage.previous[lang]} disabled={i <= 0} onClick={previousSlide} />
+          </li>
+          <li>
+            <button type="button" aria-label={Data.winesPage.next[lang]} disabled={i >= wineList.length - 1} onClick={nextSlide} />
+          </li>
+        </ul>
+        <p className="visually-hidden" role="status">
+          {`${currentWine?.wineName?.[lang] || ''}, ${i + 1} / ${wineList.length}`}
+        </p>
+      </div>
+
       {wineList.map((wine) => (
         <BottleView
           key={wine.bottle}
@@ -173,7 +181,7 @@ const WinesPage = ( { lang } ) => {
           {...wine}
         />
       ))}
-    </div>
+    </main>
 
     </>
 

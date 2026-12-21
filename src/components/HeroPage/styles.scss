@@ -1,80 +1,121 @@
 @use "../../styles/vars";
 
-video {
-
-  width: 100%;
-  height: 100vh;
-  object-fit: cover;
-
-}
-
 .container-hero {
 
-  width: 100vw;
-  min-height: 100vh;
-  padding: 0px;
-  margin: 0;
+  position: relative;
+  box-sizing: border-box;
+  min-height: calc(100vh - var(--navbar-bottom));
+  min-height: calc(100svh - var(--navbar-bottom));
+  padding: 1rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   overflow: hidden;
   background-image: url(../../assets/images/HeroPage-VideoBG.jpg);
   background-position: center center;
   background-size: cover;
+  color: vars.$color-white;
 
-  &__filter-container {
-
+  video {
     position: absolute;
-    top: 0;
-    left: 0;
-    background-color: rgba(0, 0, 0, 0.3);
-  }
-
-  &__video-container {
-
+    inset: 0;
     width: 100%;
-    height: 100vh;
-    padding: 0px;
-    margin: 0;
-
+    height: 100%;
+    object-fit: cover;
   }
 
-  &__logo-container {
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 0px;
-    margin: 0;
-
-    /*
-    background-image: url(../../assets/images/HeroLogo.png);
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: 20%;
-
-    border: 5px solid #fff;
-    border-color: rgba(255,255,255, 0.3);
-    border-radius: 1rem;
-    */
-  }
-
-  button.hero-logo-link {
+  // Darkens the video behind the text
+  &::before {
+    content: "";
+    z-index: 1;
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    transition: 0.5s;
-    background: transparent;
-    border: none;
-    padding: 0;
-    cursor: pointer;
+    inset: 0;
+    background: radial-gradient(circle at center 60%, rgba(0, 0, 0, .6), rgba(0, 0, 0, .3) 70%);
+    pointer-events: none;
+  }
+
+  &__content {
+    z-index: 2;
+    position: relative;
+    text-align: center;
+
+    h1 {
+      margin: .5rem 0 0;
+      padding: 0;
+      background: none;
+      color: inherit;
+      font-size: 1.6rem;
+      font-weight: 400;
+      mix-blend-mode: normal;
+    }
+
+    p {
+      margin: .4rem 0 0;
+      font-size: 1.1rem;
+    }
   }
 
   &__logo {
-    width: 480px;
-    height: 480px;
+    display: block;
+    width: min(55vh, 420px, 65vw);
+    height: auto;
   }
 
-  button.hero-logo-link svg,
-  button.hero-logo-link svg rect {
+  &__actions {
+    margin-top: 1.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .8rem;
+
+    a {
+      min-width: 9rem;
+      padding: .85rem 1.3rem;
+      border: 2px solid vars.$color-yellow;
+      border-radius: .4rem;
+      background-color: rgba(vars.$color-black, .55);
+      color: vars.$color-white;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background-color .3s, color .3s;
+    }
+
+    a:first-child, a:hover {
+      background-color: vars.$color-yellow;
+      color: vars.$color-black;
+    }
+  }
+
+  &__video-toggle {
+    z-index: 3;
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 1px solid rgba(vars.$color-white, .6);
+    border-radius: 50%;
+    background-color: rgba(vars.$color-black, .6);
+    color: vars.$color-white;
+    cursor: pointer;
+  }
+
+  @media only screen and (max-height: 450px) {
+    &__logo { width: 32vh; }
+    &__content h1 { font-size: 1.2rem; }
+    &__actions { margin-top: .8rem; }
+  }
+
+}
+
+.hero-logo-link {
+  position: relative;
+  display: inline-block;
+
+  svg, svg rect {
     position: absolute;
     top: 0;
     left: 0;
@@ -83,20 +124,21 @@ video {
     fill: transparent;
   }
 
-  button.hero-logo-link svg rect {
-    stroke: #9F2032;
+  svg rect {
+    stroke: vars.$color-red;
     stroke-width: 1;
     transition: 1.5s;
     stroke-dasharray: 1928;
     stroke-dashoffset: 1928;
   }
 
-  button.hero-logo-link:hover svg rect {
-    stroke: #E98B2E;
+  &:hover svg rect {
+    stroke: vars.$color-yellow;
     stroke-width: 10;
     stroke-dashoffset: 0;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    svg rect { transition: none; }
+  }
 }
-
-@import './responsive.scss';
