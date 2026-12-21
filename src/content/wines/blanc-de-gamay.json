@@ -7,12 +7,12 @@
   "region": "Beaujolais",
   "appel": "Blanc de Gamay",
   "cepage": "Gamay noir à jus blanc",
-  "conditionnement": "0.75 cL",
-  "garde": "À préciser",
+  "conditionnement": "75 cl",
+  "garde": "",
   "temp": "8 - 10°C",
   "desc": {
-    "fr": "Nouvelle cuvée blanche du domaine, élaborée à partir de Gamay noir à jus blanc. Les informations de dégustation détaillées peuvent être complétées dans l'administration.",
-    "en": "New white cuvee from the estate, made from Gamay noir à jus blanc. Detailed tasting notes can be completed in the admin."
+    "fr": "Cette cuvée Blanc de Gamay a été élaborée à partir d'un pressurage direct de Gamay à la façon d'un vin blanc. Un élevage d'un an en fût de chêne a été pratiqué pour lui apporter complexité et structure. Un délice rare à savourer en accompagnement de viandes blanches et rouges grillées ou rôties.",
+    "en": "This Blanc de Gamay is made by pressing Gamay grapes directly, as for a white wine. A year in oak barrels gives it complexity and structure. A rare treat to enjoy with grilled or roasted white and red meats."
   },
   "caract": {
     "fruite": 3,
@@ -24,7 +24,7 @@
     "acidite": 3
   },
   "assoc": {
-    "fr": "Accords à compléter dans l'administration",
-    "en": "Pairings to complete in the admin"
+    "fr": "Apéritif, pâtes et riz, viandes blanches grillées et rôties, viandes en sauce brune, viandes en sauce claire, viandes rouges grillées et rôties",
+    "en": "Aperitif, pasta and rice, grilled and roasted white meats, meats in brown sauce, meats in light sauce, grilled and roasted red meats"
   }
 }
