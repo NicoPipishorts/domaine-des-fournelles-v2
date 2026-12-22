@@ -182,6 +182,9 @@
     p { margin: 0; }
   }
 
+  // On phones only: there is more below, and the shop is one tap away
+  &__more, .boutique__cart-icon { display: none; }
+
   &__arrows {
     position: absolute;
     top: 50%;
@@ -367,20 +370,21 @@
     &__logo { width: 104px; height: 104px; margin: .6rem; }
 
     &__top {
-      height: calc(100svh - var(--navbar-bottom));
-      min-height: 26rem;
+      // the first title of the sheet shows above the menu
+      height: calc(100svh - var(--navbar-bottom) - 3.8rem);
+      min-height: 22rem;
       max-height: 56rem;
     }
 
     &__bottle {
       top: 1rem;
       left: 50%;
-      height: calc(100% - 9.5rem);
+      height: calc(100% - 10.2rem);
     }
 
     &__intro {
       top: auto;
-      bottom: 0;
+      bottom: 4.2rem; // over the cart
       right: 0;
       left: 0;
       transform: none;
@@ -390,8 +394,45 @@
       text-align: center;
     }
 
-    // a full-width bar resting on the menu
-    &__intro .cta { align-self: stretch; margin-top: .6rem; }
+    // a square with a cart, in the corner
+    &__intro .cta {
+      position: absolute;
+      right: 1rem;
+      bottom: -3.4rem;
+      width: 3.4rem;
+      place-content: center;
+      align-items: center;
+      background-image: none;
+      box-shadow: 0 .3rem 1rem rgba(vars.$color-black, .3);
+
+      img { display: none; }
+
+      .boutique__cart-icon { display: block; width: 1.6rem; height: 1.6rem; color: inherit; }
+
+      span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    &__more {
+      position: absolute;
+      bottom: .9rem;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 2.8rem;
+      margin-left: -1.5rem;
+      color: inherit;
+
+      svg { width: 1.6rem; animation: winepage-more 1.5s 1s ease-in-out 3; }
+    }
 
     &__short { display: none; }
 
@@ -416,7 +457,7 @@
 
     &__sheet {
       gap: 2.4rem;
-      padding: 2.6rem var(--page-left) 3rem;
+      padding: 1.2rem var(--page-left) 3rem;
     }
 
     // Flat tiles, all the same size, edge to edge down to the menu
@@ -456,6 +497,10 @@
   }
 
 }
+
+@keyframes winepage-more { 50% { transform: translateY(.5rem); } }
+
+@media (prefers-reduced-motion: reduce) { .winepage__more svg { animation: none !important; } }
 
 // Lets the band's gradient fade from one wine's colours to another's
 @property --light { syntax: "<color>"; inherits: true; initial-value: #33302F; }

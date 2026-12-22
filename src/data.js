@@ -13,6 +13,10 @@ export default {
   winesPage: {
     intro: { fr: "Sept cuvées de Gamay, vinifiées à Saint-Lager.", en: "Seven Gamay wines, made in Saint-Lager." },
     others: { fr: "Les autres cuvées", en: "Our other wines" },
+    more: {
+      fr: 'Voir la fiche du vin',
+      en: 'See the details of the wine',
+    },
     bottleAlt: {
       fr: (name) => `Bouteille de ${name} du Domaine des Fournelles`,
       en: (name) => `Bottle of ${name} by Domaine des Fournelles`,
