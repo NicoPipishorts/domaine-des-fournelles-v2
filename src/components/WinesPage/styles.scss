@@ -5,15 +5,20 @@
 
   &__controls {
 
-    z-index: 100;
-    position: fixed;
-    top:50%;
+    // on the bottle screen only, so that it never covers the text below
+    z-index: 4;
+    position: absolute;
+    top: 50vh;
     transform: translateY(-50%);
     right: 30px;
 
   }
 
-  &__controls li {
+  &__controls button {
+
+    padding: 0;
+    border: 0;
+    &:disabled { opacity: .35; cursor: default; }
 
     z-index: 20;
     position: relative;
@@ -27,11 +32,11 @@
 
   }
 
-  &__controls li:hover {
+  &__controls button:not(:disabled):hover {
     background: rgba(vars.$color-black, 1)
   }
 
-  &__controls li:before {
+  &__controls button:before {
 
     content: "";
     position: absolute;
@@ -44,7 +49,7 @@
 
   }
 
-  &__controls li:last-child:before {
+  &__controls li:last-child button:before {
     transform: rotate(225deg);
     margin-left: unset;
     margin-right: .6rem;
@@ -68,8 +73,8 @@
 
   &__logo {
 
-    z-index: 120;
-    position: fixed;
+    z-index: 4;
+    position: absolute;
     top: 0;
     right: 0;
     margin: 1rem;
@@ -273,7 +278,7 @@
 
         &-BlancDeGamay {
           border-top: 2px solid rgba(vars.$color-BlancDeGamay-A, .92);
-          background: linear-gradient(#6a87ab, vars.$color-BlancDeGamay-D);
+          background: linear-gradient(vars.$color-BlancDeGamay-D, #40536b);
           box-shadow: 0 5px 25px rgba(31, 44, 63, .72);
         }
         
@@ -281,7 +286,7 @@
         em {
           font-style: normal;
           font-weight: 500;
-          color: vars.$color-red;
+          color: inherit;
           text-transform: uppercase;
         }
 
@@ -294,15 +299,15 @@
           }
 
           em.Brouilly {
-            color: vars.$color-yellow;
+            color: vars.$color-Brouilly-A;
           }
 
           em.CDB {
-            color: vars.$color-Elixir-D;
+            color: vars.$color-white;
           }
 
           em.Passion {
-            color: vars.$color-pink;
+            color: vars.$color-Brouilly-D;
           }
 
           em.SansArtifice {
@@ -310,63 +315,49 @@
           }
 
           em.BlancDeGamay {
-            color: vars.$color-BlancDeGamay-A;
+            color: vars.$color-white;
           }
 
-        p > em {
+        p > em, .winespage__pairing > em {
           line-height: 2rem;
         }
 
-        p {          
+        p, .winespage__pairing {
           width: 70vw;
           margin-bottom: 2rem;
-          font-weight: 300;
-          font-size: 1.4rem;
+          font-weight: 400;
+          font-size: 1.2rem;
           line-height: 1.8rem;
           letter-spacing: .05rem;
-          text-align: justify;
+          text-align: left;
         }
 
-          p.Elixir {
-            background: -webkit-linear-gradient(#fefefe, #cecece);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          p.Elixir, .winespage__pairing.Elixir {
+            color: vars.$color-white;
           }
 
-          p.Godefroy {
-            background: -webkit-linear-gradient(vars.$color-red, #111);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          p.Godefroy, .winespage__pairing.Godefroy {
+            color: vars.$color-black;
           }
 
-          p.Brouilly {
-            background: -webkit-linear-gradient(#fefefe, #cecece);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          p.Brouilly, .winespage__pairing.Brouilly {
+            color: vars.$color-white;
           }
 
-          p.CDB {
-            background: -webkit-linear-gradient(#fefefe, #cecece);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          p.CDB, .winespage__pairing.CDB {
+            color: vars.$color-white;
           }
 
-          p.Passion {
-            background: -webkit-linear-gradient(#fefefe, #F0F0F0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          p.Passion, .winespage__pairing.Passion {
+            color: vars.$color-black;
           }
 
-          p.SansArtifice {
-            background: -webkit-linear-gradient(#fefefe, #F0F0F0);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          p.SansArtifice, .winespage__pairing.SansArtifice {
+            color: vars.$color-black;
           }
 
-          p.BlancDeGamay {
-            background: -webkit-linear-gradient(#fffef8, #eef4ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+          p.BlancDeGamay, .winespage__pairing.BlancDeGamay {
+            color: vars.$color-white;
           }
 
       }
@@ -413,12 +404,6 @@
           background-image: url(../../assets/images/Wine-TitleBrouilly.png);
         }
 
-        &-CDB {
-          min-width: 580px;
-          height: 180px;
-          background-image: url(../../assets/images/Wine-TitleCDB.png);
-        }
-
         &-Passion {
           min-width: 580px;
           height: 180px;
@@ -438,25 +423,15 @@
         }
 
         &-textual {
-          min-width: min(80vw, 32rem);
-          min-height: 7rem;
+          box-sizing: border-box;
+          height: 180px;
+          padding-top: 0;
           display: flex;
-          align-items: flex-end;
-          justify-content: center;
-          text-align: center;
-
-          span {
-            display: inline-block;
-            padding: .7rem 1.4rem;
-            border: 1px solid rgba(vars.$color-white, .28);
-            border-radius: .4rem;
-            background: rgba(30, 44, 67, .22);
-            box-shadow: 0 1.5rem 3rem rgba(13, 21, 33, .18);
-            color: vars.$color-white;
-            font-size: clamp(2.1rem, 4vw, 3.4rem);
-            font-weight: 300;
-            text-shadow: 0 0.25rem 1rem rgba(13, 21, 33, .32);
-          }
+          align-items: center;
+          color: vars.$color-white;
+          font-size: clamp(1.9rem, 4vw, 3rem);
+          font-weight: 500;
+          text-shadow: 0 0 1rem rgba(vars.$color-black, .5);
         }
 
         &-custom {
@@ -467,7 +442,7 @@
 
       }
 
-      &-container > h3 {
+      &-container > h2 {
         width: 70vw;
         margin-top: 3rem;
         margin-bottom: 0;
@@ -477,51 +452,49 @@
 
       //* ----- Colors for the HR3 for the wine Information --------------------------- 
 
-        &-container > h3.Elixir {
+        &-container > h2.Elixir {
           color: vars.$color-hve;
         }
 
-        &-container > h3.Godefroy {
+        &-container > h2.Godefroy {
           color: vars.$color-red;
         }
 
-        &-container > h3.Brouilly {
-          color: vars.$color-yellow;
+        &-container > h2.Brouilly {
+          color: vars.$color-Brouilly-A;
         }
 
-        &-container > h3.CDB {
-          color: vars.$color-Elixir-D;
+        &-container > h2.CDB {
+          color: vars.$color-white;
         }
 
-        &-container > h3.Passion {
-          color: vars.$color-pink;
+        &-container > h2.Passion {
+          color: vars.$color-Brouilly-D;
         }
 
-        &-container > h3.SansArtifice {
+        &-container > h2.SansArtifice {
           color: vars.$color-dgrey;
         }
 
-        &-container > h3.BlancDeGamay {
-          color: vars.$color-BlancDeGamay-A;
+        &-container > h2.BlancDeGamay {
+          color: vars.$color-white;
         }
 
       &-container > aside > ul {
         width: 70vw;
-        font-size: 1.4rem;
-        font-weight: 100;
+        font-size: 1.2rem;
+        font-weight: 400;
 
         li {
           padding-left: 1rem;
-          line-height: 2.8rem;;
+          line-height: 2.4rem;
         }
 
       }
 
       &-container > aside > ul.Elixir, 
       &-container > aside > ul.Brouilly, 
-      &-container > aside > ul.CDB, 
-      &-container > aside > ul.Passion,
-      &-container > aside > ul.SansArtifice,
+      &-container > aside > ul.CDB,
       &-container > aside > ul.BlancDeGamay {
         color: vars.$color-white;
       }
@@ -585,13 +558,13 @@
           } 
 
           &-container > aside > ul > li > ul > li > span.Brouilly {
-            background-color: vars.$color-yellow;
-            border-color: vars.$color-yellow;
+            background-color: vars.$color-Brouilly-A;
+            border-color: vars.$color-Brouilly-A;
           } 
 
           &-container > aside > ul > li > ul > li > span.emptyBrouilly {
             background-color: transparent;
-            border-color: vars.$color-yellow;
+            border-color: vars.$color-Brouilly-A;
           } 
 
         //* ----- Dot Notation for Cote de Brouilly : CDB --------------------------------------------
@@ -600,33 +573,33 @@
           } 
 
           &-container > aside > ul > li > ul > li > span.CDB {
-            background-color: vars.$color-Elixir-D;
-            border-color: vars.$color-Elixir-D;
+            background-color: vars.$color-white;
+            border-color: vars.$color-white;
           } 
 
           &-container > aside > ul > li > ul > li > span.emptyCDB {
             background-color: transparent;
-            border-color: vars.$color-Elixir-D;
+            border-color: vars.$color-white;
           } 
 
         //* ----- Dot Notation for Passion --------------------------------------------
         &-container > aside > ul > li > ul > li > em.Passion {
-          color: vars.$color-white;
+          color: vars.$color-black;
           } 
 
           &-container > aside > ul > li > ul > li > span.Passion {
-            background-color: vars.$color-pink;
-            border-color: vars.$color-pink;
+            background-color: vars.$color-Brouilly-D;
+            border-color: vars.$color-Brouilly-D;
           } 
 
           &-container > aside > ul > li > ul > li > span.emptyPassion {
             background-color: transparent;
-            border-color: vars.$color-pink;
+            border-color: vars.$color-Brouilly-D;
           } 
 
         //* ----- Dot Notation for Sans Artifice --------------------------------------------
         &-container > aside > ul > li > ul > li > em.SansArtifice {
-          color: vars.$color-white;
+          color: vars.$color-black;
           } 
 
           &-container > aside > ul > li > ul > li > span.SansArtifice {
@@ -645,13 +618,13 @@
         }
 
           &-container > aside > ul > li > ul > li > span.BlancDeGamay {
-            background-color: vars.$color-BlancDeGamay-A;
-            border-color: vars.$color-BlancDeGamay-A;
+            background-color: vars.$color-white;
+            border-color: vars.$color-white;
           }
 
           &-container > aside > ul > li > ul > li > span.emptyBlancDeGamay {
             background-color: transparent;
-            border-color: vars.$color-BlancDeGamay-A;
+            border-color: vars.$color-white;
           }
       
       &-hve {
@@ -688,17 +661,17 @@
 
         &-Brouilly{
           background-image: url(../../assets/images/HVE-Y.png);
-          color: vars.$color-yellow;
+          color: vars.$color-Brouilly-A;
         }
 
         &-CDB{
           background-image: url(../../assets/images/HVE-DB.png);
-          color: vars.$color-Elixir-D;
+          color: vars.$color-white;
         }
 
         &-Passion{
           background-image: url(../../assets/images/HVE-P.png);
-          color: vars.$color-pink;
+          color: vars.$color-Brouilly-D;
         }
 
         &-SansArtifice{
@@ -708,7 +681,7 @@
 
         &-BlancDeGamay{
           background-image: url(../../assets/images/HVE-B.png);
-          color: vars.$color-BlancDeGamay-A;
+          color: vars.$color-white;
         }
       
       }
@@ -717,6 +690,30 @@
 
   }
 
+}
+
+.winespage__order {
+  align-self: center;
+  box-sizing: border-box;
+  margin: 0 0 2.5rem;
+  padding: .85rem 1.6rem;
+  border-radius: .4rem;
+  background-color: vars.$color-black;
+  color: vars.$color-white;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover { background-color: vars.$color-dgrey; }
+
+  // in line with the text
+  @media only screen and (min-width: 481px) {
+    align-self: flex-start;
+    margin-left: 15vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winespage__bottles { animation: none !important; }
 }
 
 @keyframes wine-slide-from-right {

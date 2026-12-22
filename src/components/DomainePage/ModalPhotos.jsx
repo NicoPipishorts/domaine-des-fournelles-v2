@@ -1,47 +1,34 @@
 // -- IMPORT NPM
-import React, { useEffect } from "react";
-import { CSSTransition } from "react-transition-group";
-
-// --  IMPORT COMPONENTS
+import React, { useEffect, useRef } from "react";
 
 // -- IMPORT ASSETS
 import './styles.scss';
 
-const ModalPhotos = ( { photo, onClose, show }) => {
+// Native dialog: it keeps the focus inside, closes with Escape and gives
+// the focus back to the thumbnail.
+const ModalPhotos = ({ photo, alt, closeLabel, onClose }) => {
 
-  const closeOnEscapeKeyDown = e => {
-    if ((e.charCode || e.keyCode) === 27) {
-      onClose();
-    }
-  };
+  const dialog = useRef(null);
 
   useEffect(() => {
-    document.body.addEventListener("keydown", closeOnEscapeKeyDown);
-    return function cleanup() {
-      document.body.removeEventListener("keydown", closeOnEscapeKeyDown);
-    };
+    dialog.current.showModal();
   }, []);
 
+  const close = () => dialog.current.close();
+
   return (
-    <CSSTransition
-      in={show}
-      unmountOnExit
-      timeout={{ enter: 0, exit: 300 }}
+    <dialog
+      ref={dialog}
+      className="modal-photos"
+      aria-label={alt}
+      onClose={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) close(); }}
     >
-    
-      <section className='modal-photos__container' onClick={onClose}>
-        <div className="modal-photos__content" onClick={e => e.stopPropagation()}>
-          <img src={photo} alt="Domaine des Fournelles" className="modal-photos__photo" />
-          <button className="modal-photos__close" onClick={onClose}>
-            X
-          </button>
-        </div>
-      </section>
+      <img src={photo} alt={alt} className="modal-photos__photo" />
+      <button type="button" className="modal-photos__close" aria-label={closeLabel} onClick={close}>×</button>
+    </dialog>
+  );
 
-    </CSSTransition>
-
-  )
-
-}
+};
 
 export default ModalPhotos;

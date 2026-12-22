@@ -1,176 +1,114 @@
 @use "../../styles/vars";
 
-.navbar {
-
-  z-index: 5;
-  position: absolute;
-  top: 0;
-  left: 0;
-
-  position: fixed;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  height: 100vh;
-  padding-left: 1rem;
-
-  font-size: vars.$navbar-font-size;
-  font-weight: vars.$navbar-font-weight;
-  text-shadow: 0 0 15px vars.$navbar-text-shadow-color;
-  
-  &__buttons {
-
-    z-index: 40;
-    width: 4rem;
-    height: 4rem;
-    padding: 1rem;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-
-    text-shadow: 0 0 5px vars.$navbar-shadow-color;
-    
-    border-right: 4px solid vars.$color-white;
-    background-size: 200% 200%;
-    background-position: left;
-    -webkit-transition: background-position 0.5s;
-    -moz-transition: background-position 0.5s;
-    transition: background-position 0.5s; 
-
-
-    &--icons {
-      width: 100%;
-    }
-
-    &--parent {
-      position: relative;
-      display: flex;
-      justify-content: start;
-      align-items: center;
-    }
-
-    &--parent span {
-
-      z-index: 30;
-      position: absolute;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      top: 0;
-      left: 6rem;
-      padding: 0 1rem;
-      
-      text-transform: capitalize;
-      white-space: nowrap;
-      visibility: hidden;
-      opacity: 0;
-      
-    }
-
-    &--domaine {
-      border-color: vars.$navbar-btn-domaine;
-      background-image: linear-gradient(to left, vars.$navbar-btn-domaine 50%, vars.$navbar-btn-main 0);
-
-      &-label {
-        min-height: 100%;
-        color: vars.$color-white;
-        background-color: rgba(vars.$color-black, .9);
-      }
-
-      &-selected {
-        border-color: vars.$navbar-btn-domaine;
-        background-color: vars.$navbar-btn-domaine;
-      }
-
-    }
-
-    &--vins {
-      border-color: vars.$navbar-btn-vins;
-      background-image: linear-gradient(to left, vars.$navbar-btn-vins 50%, vars.$navbar-btn-main 0);
-
-      &-label {
-        min-height: 100%;
-        color: vars.$color-white;
-        background-color: rgba(vars.$color-black, .9);
-      }
-
-      &-selected {
-        border-color: vars.$navbar-btn-vins;
-        background-color: vars.$navbar-btn-vins;
-      }
-
-    }
-
-    &--boutique {
-      border-color: vars.$navbar-btn-boutique;
-      background-image: linear-gradient(to left, vars.$navbar-btn-boutique 50%, vars.$navbar-btn-main 0);
-
-      &-label {
-        min-height: 100%;
-        color: vars.$color-white;
-        background-color: rgba(vars.$color-black, .9);
-      }
-
-      &-selected {
-        border-color: vars.$navbar-btn-boutique;
-        background-color: vars.$navbar-btn-boutique;
-      }
-    
-    }
-
-    &--news {
-      border-color: vars.$navbar-btn-news;
-      background-image: linear-gradient(to left, vars.$navbar-btn-news 50%, vars.$navbar-btn-main 0);
-
-      &-label {
-        min-height: 100%;
-        color: vars.$color-white;
-        background-color: rgba(vars.$color-black, .9);
-      }
-
-      &-selected {
-        border-color: vars.$navbar-btn-news;
-        background-color: vars.$navbar-btn-news;
-      }
-
-    }
-
-    &--contact {
-      border-color: vars.$navbar-btn-contact;
-      background-image: linear-gradient(to left, vars.$navbar-btn-contact 50%, vars.$navbar-btn-main 0);
-
-      &-label {
-        min-height: 100%;
-        color: vars.$color-white;
-        background-color: rgba(vars.$color-black, .9);
-      }
-
-      &-selected {
-        border-color: vars.$navbar-btn-contact;
-        background-color: vars.$navbar-btn-contact;
-      }
-
-    }
-
-  }
-
-  &__buttons:hover {
-    background-position: right;
-  }
-
-  &__buttons:hover + span {
-    // background-position: left;
-    visibility: visible;
-    opacity: 1;
-  }
-
-}
-
 ul {
   list-style: none;
   padding-left: 0;
 }
 
-@import './responsive.scss';
+// A column on the left of wide screens, a bar at the bottom of phones
+// and upright tablets (its height is --navbar-bottom, in index.scss)
+.navbar {
+
+  z-index: 5;
+  position: fixed;
+  top: 0;
+  left: 1rem;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+
+  &__container {
+    margin: 0;
+    background-color: rgba(vars.$color-black, .75);
+  }
+
+  &__button {
+
+    --section-color: #{vars.$color-white};
+
+    box-sizing: border-box;
+    width: 6rem;
+    padding: .8rem .3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+
+    border-right: 4px solid var(--section-color);
+    color: vars.$color-white;
+    font-size: .85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color .3s;
+
+    &:hover, &--selected {
+      background-color: var(--section-color);
+    }
+
+    &--selected {
+      box-shadow: inset 4px 0 0 vars.$color-white;
+    }
+
+    &:focus-visible {
+      outline-offset: -4px;
+      box-shadow: none !important;
+    }
+
+    &--domaine { --section-color: #{vars.$navbar-btn-domaine}; }
+    &--vins { --section-color: #{vars.$navbar-btn-vins}; }
+    &--boutique { --section-color: #{vars.$navbar-btn-boutique}; }
+    &--contact { --section-color: #{vars.$navbar-btn-contact}; }
+
+  }
+
+  &__icon {
+    width: 3.4rem;
+    height: auto;
+  }
+
+  @media only screen and (max-width: 1366px) {
+    left: 0;
+
+    &__button { width: 5rem; }
+    &__icon { width: 2.8rem; }
+  }
+
+  // Phones held sideways
+  @media only screen and (max-height: 450px) {
+    &__button { width: 4.4rem; padding: .35rem .2rem; gap: .15rem; font-size: .75rem; }
+    &__icon { width: 2.1rem; }
+  }
+
+  @media #{vars.$bottom-navbar} {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--navbar-bottom);
+
+    &__container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      background-color: vars.$color-black;
+      box-shadow: 0 0 15px rgba(vars.$color-dgrey, .8);
+    }
+
+    &__container li { flex: 1; }
+
+    &__button {
+      width: 100%;
+      height: 100%;
+      justify-content: center;
+      gap: .3rem;
+      padding: 0 .2rem env(safe-area-inset-bottom, 0px);
+      border-right: 0;
+      border-top: 4px solid var(--section-color);
+
+      &--selected { box-shadow: inset 0 3px 0 vars.$color-white; }
+    }
+
+    &__icon { width: 2.2rem; }
+  }
+
+}

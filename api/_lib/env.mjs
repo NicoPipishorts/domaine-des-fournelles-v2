@@ -17,6 +17,10 @@ export const env = {
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '',
   supabaseWineBucket: process.env.SUPABASE_WINE_BUCKET || process.env.VITE_SUPABASE_WINE_BUCKET || 'wines',
   adminAllowedEmails: process.env.ADMIN_ALLOWED_EMAILS || '',
+  resendApiKey: process.env.RESEND_API_KEY || '',
+  orderFromEmail: process.env.ORDER_FROM_EMAIL || '',
+  orderNotifyEmail: process.env.ORDER_NOTIFY_EMAIL || '',
+  publicSiteUrl: (process.env.PUBLIC_SITE_URL || '').replace(/\/+$/, ''),
 };
 
 export const getAllowedAdminEmails = () =>

@@ -12,6 +12,14 @@
     box-sizing: border-box;
   }
 
+  &__logo {
+    display: block;
+    width: 9rem;
+    height: 9rem;
+    margin: -3.5rem auto 1.5rem;
+    background: url(../../assets/images/PageLogo-B.png) center / contain no-repeat;
+  }
+
   &__hero {
     position: relative;
     display: flex;
@@ -58,10 +66,12 @@
     text-transform: uppercase;
   }
 
+  // Always within reach, whatever the scroll position
   &__cart-trigger {
-    position: absolute;
-    top: 0;
-    right: 0;
+    z-index: 4;
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
     display: inline-grid;
     place-items: center;
     align-items: center;
@@ -70,12 +80,12 @@
     padding: 0;
     border: 1px solid rgba(vars.$color-black, 0.08);
     border-radius: 0.95rem;
-    background: rgba(vars.$color-white, 0.9);
+    background: vars.$color-white;
     color: vars.$color-black;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 1rem 2rem rgba(vars.$color-black, 0.06);
+    box-shadow: 0 .4rem 1.4rem rgba(vars.$color-black, 0.25);
     transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
 
     strong {
@@ -130,8 +140,7 @@
 
     img {
       width: 100%;
-      height: 100%;
-      max-height: 16.5rem;
+      height: 16.5rem;
       object-fit: contain;
     }
   }
@@ -205,7 +214,7 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: vars.$color-ngrey;
+      color: #666;
     }
 
     strong {
@@ -294,47 +303,36 @@
     }
   }
 
-  &__cart-shell {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    pointer-events: none;
-
-    &--open {
-      pointer-events: auto;
-    }
-  }
-
-  &__cart-backdrop {
-    position: absolute;
-    inset: 0;
-    border: 0;
-    background: rgba(vars.$color-black, 0.4);
-    opacity: 0;
-    transition: opacity 180ms ease;
-  }
-
-  &__cart-shell--open &__cart-backdrop {
-    opacity: 1;
-  }
-
   &__cart-panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: min(100%, 34rem);
-    height: 100%;
-    padding: 1.4rem;
     box-sizing: border-box;
+    width: min(100%, 34rem);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
     background: #f7f2ec;
-    box-shadow: -1.5rem 0 2.5rem rgba(vars.$color-black, 0.14);
-    transform: translateX(100%);
-    transition: transform 220ms ease;
+    color: vars.$color-black;
     overflow-y: auto;
+
+    &[open] { animation: boutique-cart-in 220ms ease; }
+
+    &::backdrop { background: rgba(vars.$color-black, 0.5); }
+
+    // white disappears on this light background
+    :focus-visible {
+      outline-color: vars.$color-red !important;
+      box-shadow: none !important;
+    }
+
+    h3[tabindex]:focus { outline: none !important; }
   }
 
-  &__cart-shell--open &__cart-panel {
-    transform: translateX(0);
+  &__cart-content {
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: 1.4rem;
   }
 
   &__cart-head,
@@ -365,6 +363,8 @@
     border: 0;
     background: transparent;
     color: vars.$color-dgrey;
+    min-width: 2.4rem;
+    min-height: 2.4rem;
     font-size: 1.6rem;
     line-height: 1;
   }
@@ -379,13 +379,14 @@
   &__step {
     display: grid;
     gap: 0.35rem;
-    justify-items: start;
-    padding: 0.9rem 0.85rem;
+    justify-items: center;
+    align-content: start;
+    padding: 0.6rem 0.4rem;
     border: 1px solid rgba(vars.$color-black, 0.08);
     border-radius: 0.95rem;
     background: rgba(vars.$color-white, 0.7);
     color: vars.$color-dgrey;
-    text-align: left;
+    text-align: center;
     font: inherit;
     cursor: pointer;
     transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
@@ -402,8 +403,8 @@
     }
 
     strong {
-      font-size: 0.92rem;
-      line-height: 1.35;
+      font-size: 0.82rem;
+      line-height: 1.25;
     }
 
     &:disabled {
@@ -497,7 +498,7 @@
     }
 
     span {
-      color: vars.$color-ngrey;
+      color: #666;
       font-size: 0.92rem;
     }
   }
@@ -560,17 +561,11 @@
     min-width: 0;
     padding: 0.78rem 0.85rem;
     box-sizing: border-box;
-    border: 1px solid rgba(vars.$color-black, 0.1);
+    border: 1px solid #767676;
     border-radius: 0.85rem;
     background: rgba(vars.$color-white, 0.94);
     color: vars.$color-black;
     font: inherit;
-    outline: none;
-
-    &:focus {
-      border-color: rgba(vars.$color-red, 0.3);
-      box-shadow: 0 0 0 3px rgba(vars.$color-red, 0.09);
-    }
   }
 
   &__request-hint,
@@ -612,21 +607,19 @@
     &__request-grid--three {
       grid-template-columns: 1fr;
     }
-
-    &__stepper {
-      grid-template-columns: 1fr;
-    }
   }
 }
 
 @media only screen and (max-width: 760px) {
   .boutique {
     &__page {
-      padding: 6.25rem 1rem 2rem;
+      padding: 1.5rem 1rem 6rem;
     }
 
-    &__hero {
-      padding-top: 3.5rem;
+    &__logo {
+      width: 6.5rem;
+      height: 6.5rem;
+      margin: 0 auto 1rem;
     }
 
     &__catalog {
@@ -638,9 +631,9 @@
     }
 
     &__cart-trigger {
-      top: 0;
-      right: 50%;
-      transform: translateX(50%);
+      top: auto;
+      right: 1rem;
+      bottom: calc(var(--navbar-bottom) + 1rem);
     }
 
     &__card-meta,
@@ -650,6 +643,9 @@
 
     &__cart-panel {
       width: 100%;
+    }
+
+    &__cart-content {
       padding: 1rem;
     }
 
@@ -664,4 +660,27 @@
       width: 100%;
     }
   }
+}
+
+// The menu is at the bottom here: no need for room on the left
+@media #{vars.$bottom-navbar} {
+  .boutique__page {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  .boutique__page {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@keyframes boutique-cart-in {
+  from { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boutique__cart-panel[open] { animation: none; }
 }

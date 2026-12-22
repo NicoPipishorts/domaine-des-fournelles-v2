@@ -7,7 +7,7 @@
   "region": "Beaujolais",
   "appel": "Côte de Brouilly",
   "cepage": "Gamay",
-  "conditionnement": "0.75 cL",
+  "conditionnement": "75 cl",
   "garde": "3 à 7 ans (garde moyenne)",
   "temp": "12 - 14°C",
   "desc": {
@@ -25,6 +25,6 @@
   },
   "assoc": {
     "fr": "Fromages, légumes, pâtes et riz, terrines et pâtés, viandes en sauce brune, viandes rouges grillées et rôties",
-    "en": "Cheeses, vegetables, pasta and rice, terrines and pâtés, dark meats with a dark sauce , grilled and roasted red meats"
+    "en": "Cheeses, vegetables, pasta and rice, terrines and pâtés, dark meats with a dark sauce, grilled and roasted red meats"
   }
 }

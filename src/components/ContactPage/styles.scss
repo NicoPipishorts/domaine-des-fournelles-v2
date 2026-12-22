@@ -15,9 +15,16 @@
     
   }
 
+  &__wrapper {
+    position: relative;
+    min-height: 100vh;
+  }
+
   &__logo {
 
-    position: fixed;
+    // red on red otherwise
+    filter: brightness(0) invert(1);
+    position: absolute;
     top: 0;
     right: 0;
     margin: 1rem;
@@ -46,7 +53,7 @@
 
   &__col-left > p > a {
     color: vars.$color-white;
-    text-decoration: none;
+    text-underline-offset: .2em;
   }
 
   &__credit {
@@ -65,46 +72,19 @@
 
   }
 
-  &__col-right {
-
-    &--sent-message {
-      
-      position: relative; 
-      width: 100%;
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      min-height: 40vh;
-      
-      ::before {
-        content: "";
-        position: absolute;
-        top: 0px;
-        right: 0px;
-        bottom: 0px;
-        left: 0px;
-        background-image: url(../../assets/icons/sent-orange.png);
-        background-repeat: no-repeat;
-        background-position: center left -20px;
-        opacity: 0.1;
-      }
-
-      h2 {
-        font-size: 2rem;
-        font-weight: 300;
-        color: vars.$color-yellow!important;
-      }
-
-    }
-
-    &--sent-message-hidden {
-      display: none;
-    }
-
+  &__sent {
+    font-size: 1.6rem !important;
+    font-weight: 500 !important;
   }
 
-  &__col-right > h1 {
-    color: vars.$color-red!important;
+  &__error {
+    padding: .8rem 1rem;
+    border-radius: .3rem;
+    background-color: vars.$color-white;
+    color: vars.$color-black;
+    line-height: 1.4;
+
+    a { color: vars.$color-red; font-weight: 700; }
   }
 
   &__container h1 {
@@ -134,9 +114,10 @@
 
   &__container p {
 
-    font-weight: 100;
-    font-size: 1.2rem;
-    margin-top: 2.4rem;
+    font-weight: 400;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    margin-top: 1.8rem;
     
   }
 
@@ -145,74 +126,53 @@
     max-width: 40vw;
     display: flex;
     flex-direction: column;
-    flex-wrap: wrap;
-
-    &-hide {
-      display: none;
-    }
+    gap: 1.2rem;
 
     &--names-container {
-      display: flex;
-      flex-direction: row;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
     }
 
-    &--names-container > div {
-      width: 46%;
+    input, textarea {
+      box-sizing: border-box;
+      width: 100%;
+      padding: .6rem .8rem;
+      border: 1px solid rgba(vars.$color-white, .8);
+      border-radius: .3rem;
+      background: rgba(vars.$color-black, .15);
+      color: vars.$color-white;
+      font: inherit;
     }
-    
-    &--valide {
-      background-color: rgba(vars.$color-green, 0.3)!important;
-      border-bottom: 2px solid vars.$color-green!important;
+
+    textarea {
+      height: 9rem;
+      line-height: 1.4;
+      resize: vertical;
     }
 
   }
-  
-  &__form div:last-child {
 
-    display: flex;
-    justify-content: flex-start;
-
-  }
-
-  &__form input, &__form textarea, &__form input::placeholder  {
-    
-    z-index: 1000;
-    width: 100%;
-    margin-top: 1.5rem;
-    margin-bottom: .5rem;
-    box-sizing: border-box;
-    padding: .6rem 1rem;
-    padding-left: 15px;
-    color: vars.$color-white;
-    font-family: Roboto, "Helvetica Neue",;
-    font-weight: 100;
-    font-size: 1.4rem;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid vars.$color-yellow;
-    outline: none;
-
-  }
-  
-  &__form input::placeholder {
-    padding-left: 0;
-  }
-
-  &__form textarea {
-    height: 250px;
-  }
-
-  &__form input[type="submit"]  {
-    
-    width: unset;
-    padding: .4rem 1rem;
-    color: vars.$color-red;
+  &__field > span {
+    display: block;
+    margin-bottom: .4rem;
     font-weight: 500;
-    background: vars.$color-yellow;
-    border-radius: .3rem;
-    border: 0;
+  }
 
+  &__submit {
+    align-self: flex-start;
+    min-height: 2.6rem;
+    padding: .6rem 1.6rem;
+    border: 0;
+    border-radius: .3rem;
+    background: vars.$color-yellow;
+    color: vars.$color-black;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &::first-letter { text-transform: uppercase; }
+    &:disabled { opacity: .7; cursor: progress; }
   }
 
   &__map {
@@ -223,30 +183,26 @@
     background-image: url('../../assets/images/ContactPage-Map.png');
     background-size: cover;
     background-position: center center;
-    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    box-sizing: border-box;
+    padding-bottom: 1.5rem;
+    text-decoration: none;
+
+    > span {
+      padding: .8rem 1.4rem;
+      border-radius: .3rem;
+      background-color: vars.$color-white;
+      color: vars.$color-black;
+      font-weight: 700;
+      box-shadow: 0 0 15px rgba(vars.$color-black, .4);
+    }
+
+    &:focus-visible { outline-offset: -6px; }
 
   }
 
-}
-
-textarea::-webkit-input-placeholder {
-  color: vars.$color-white;
-}
-
-textarea:-moz-placeholder { /* Firefox 18- */
-  color: vars.$color-white;  
-}
-
-textarea::-moz-placeholder {  /* Firefox 19+ */
-  color: vars.$color-white;  
-}
-
-textarea:-ms-input-placeholder {
-  color: vars.$color-white;  
-}
-
-textarea::placeholder {
-  color: vars.$color-white;  
 }
 
 @import './responsive.scss';

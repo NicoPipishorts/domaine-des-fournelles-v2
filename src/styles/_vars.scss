@@ -41,6 +41,7 @@ $color-CDB-D: #44515c;
 $color-CDB-L: #646d6c;
 $color-Brouilly-D: #7a1a31;
 $color-Brouilly-L: #9f2442;
+$color-Brouilly-A: #f9bd80;
 $color-Passion-D: #cfb0ae;
 $color-Passion-L: #eecdcb;
 $color-SansArtifice-D: #a49a95;
@@ -57,3 +58,6 @@ $shadow-color: rgba(25, 25, 25, 0.3);
 
 /* ----- MODAL STYLING ------ */
 $modal-bg-color: RGBA(138, 80, 40, .8);
+
+/* ----- LAYOUT ------ */
+$bottom-navbar: "only screen and (max-width: 480px), only screen and (max-width: 900px) and (orientation: portrait)";

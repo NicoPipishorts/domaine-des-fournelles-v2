@@ -60,6 +60,9 @@ Variables serveur :
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_WINE_BUCKET` (`wines` par défaut)
 - `ADMIN_ALLOWED_EMAILS`
+- `RESEND_API_KEY` : envoi des messages du formulaire de contact
+- `ORDER_FROM_EMAIL` : expéditeur, sur un domaine vérifié dans Resend
+- `ORDER_NOTIFY_EMAIL` : destinataire (par défaut, l'e-mail de la page Contact)
 
 Notes :
 
@@ -146,6 +149,7 @@ Aucun serveur CMS séparé n'est nécessaire. L'admin fait partie de l'applicati
 - `src/components/WinesPage/index.jsx`
 - `src/supabase/client.js`
 - `src/supabase/wines.js`
+- `api/contact.mjs`
 - `api/admin/wines.mjs`
 - `api/admin/upload.mjs`
 - `api/_lib/auth.mjs`

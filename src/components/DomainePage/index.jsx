@@ -36,27 +36,23 @@ import Image11Thumb from '../../assets/images/DomainePage-11-thumb.jpg';
 
 const GalleryImages = [
 
-  { photo : Image1, thumb :  Image1Thumb },
-  { photo : Image2, thumb :  Image2Thumb },
-  { photo : Image3, thumb :  Image3Thumb },
-  { photo : Image4, thumb :  Image4Thumb },
-  { photo : Image11, thumb :  Image11Thumb },
-  { photo : Image5, thumb :  Image5Thumb },
-  { photo : Image6, thumb :  Image6Thumb },
-  { photo : Image7, thumb :  Image7Thumb },
-  { photo : Image8, thumb :  Image8Thumb },
-  { photo : Image9, thumb :  Image9Thumb },
-  { photo : Image10, thumb :  Image10Thumb },
+  { photo: Image1, thumb: Image1Thumb, alt: { fr: "Taille d'un cep au lever du soleil", en: "Pruning a vine at sunrise" } },
+  { photo: Image2, thumb: Image2Thumb, alt: { fr: "La cave et ses cuves en inox", en: "The cellar and its steel tanks" } },
+  { photo: Image3, thumb: Image3Thumb, alt: { fr: "Taille de la vigne un matin d'hiver", en: "Pruning the vines on a winter morning" } },
+  { photo: Image4, thumb: Image4Thumb, alt: { fr: "Ouillage d'un fût de chêne", en: "Topping up an oak barrel" } },
+  { photo: Image11, thumb: Image11Thumb, alt: { fr: "Façade en bois avec l'enseigne du domaine", en: "Wooden wall with the estate's sign" } },
+  { photo: Image5, thumb: Image5Thumb, alt: { fr: "Coteau de vignes en automne", en: "Hillside vines in autumn" } },
+  { photo: Image6, thumb: Image6Thumb, alt: { fr: "Grappe oubliée au coucher du soleil", en: "A last bunch of grapes at sunset" } },
+  { photo: Image7, thumb: Image7Thumb, alt: { fr: "Taille d'une vigne en gobelet", en: "Pruning a bush vine" } },
+  { photo: Image8, thumb: Image8Thumb, alt: { fr: "Travail dans les vignes, dans la brume", en: "Work among the vines in the mist" } },
+  { photo: Image9, thumb: Image9Thumb, alt: { fr: "Ceps chargés de raisins mûrs", en: "Vines heavy with ripe grapes" } },
+  { photo: Image10, thumb: Image10Thumb, alt: { fr: "Les vignes devant la maison du domaine", en: "The vines in front of the estate house" } },
   
 ]
 
 const DomainePage = ( { lang } ) => {
   const [content, setContent] = useState(domainPageDefault);
   const paragraphEntries = getDomainParagraphEntries(content.paragraphs);
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -78,7 +74,7 @@ const DomainePage = ( { lang } ) => {
     <>
     <NavBar lang={lang} />
 
-    <PageLogo className="" />
+    <PageLogo />
     
     <main className="domainepage-container">
 
@@ -113,6 +109,8 @@ const DomainePage = ( { lang } ) => {
             <Thumb 
             photo={image.photo}
             thumb={image.thumb}
+            alt={image.alt[lang]}
+            lang={lang}
             key={image.thumb}
             />
 

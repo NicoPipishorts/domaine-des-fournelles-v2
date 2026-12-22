@@ -10,6 +10,7 @@ const DotRating = ( { caracts, bottle } ) => {
 return(
   <>
 
+    <b className="visually-hidden">{caracts} / 5</b>
     {[...Array(5)].map((i, index) => {
       index += 1;
       return (
