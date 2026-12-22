@@ -79,7 +79,6 @@
     height: 3.5rem;
     padding: 0;
     border: 1px solid rgba(vars.$color-black, 0.08);
-    border-radius: 0.95rem;
     background: vars.$color-white;
     color: vars.$color-black;
     font: inherit;
@@ -125,11 +124,20 @@
     grid-template-rows: auto 1fr;
     min-height: 100%;
     border: 1px solid rgba(vars.$color-black, 0.06);
-    border-radius: 1rem;
+    border-top: 4px solid var(--light);
     background: rgba(vars.$color-white, 0.92);
     box-shadow: 0 1rem 2rem rgba(vars.$color-black, 0.06);
     overflow: hidden;
   }
+
+  // The wine just ordered from its page: framed, and lit before the others
+  &__card--chosen {
+    z-index: 1;
+    outline: 4px solid vars.$color-yellow;
+    box-shadow: 0 1rem 2.6rem rgba(vars.$color-black, .28);
+  }
+
+  &__catalog:has(&__card--chosen) &__card:not(&__card--chosen) { animation: boutique-light-up 2.4s ease-in; }
 
   &__card-media {
     display: grid;
@@ -152,7 +160,6 @@
     height: 100%;
     min-height: 18rem;
     border: 1px dashed rgba(vars.$color-black, 0.1);
-    border-radius: 0.9rem;
     background: rgba(vars.$color-black, 0.02);
 
     img {
@@ -164,12 +171,14 @@
 
   &__card-body {
     display: grid;
+    grid-template-rows: 1fr;
     gap: 1rem;
     padding: 1rem;
   }
 
   &__card-copy {
     display: grid;
+    align-content: start;
     gap: 0.6rem;
 
     h2 {
@@ -178,6 +187,10 @@
       line-height: 1.2;
       color: vars.$color-black;
     }
+
+    a { color: inherit; text-decoration: none; }
+
+    a:hover { text-decoration: underline; }
   }
 
   &__card-appel {
@@ -197,19 +210,14 @@
   }
 
   &__card-meta {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .3rem .8rem;
 
-    div {
-      padding: 0.8rem 0.9rem;
-      border-radius: 0.8rem;
-      background: rgba(vars.$color-black, 0.03);
-    }
-
-    span {
-      display: block;
-      margin-bottom: 0.35rem;
+    > div:not([class]) span {
+      margin-right: .5em;
       font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.06em;
@@ -224,10 +232,26 @@
   }
 
   &__card-actions {
+    display: grid;
     margin-top: auto;
+
+    .cta {
+      width: 100%;
+      min-height: 3rem;
+      padding: 0;
+      border: 0;
+      font-family: inherit;
+      font-size: .95rem;
+      cursor: pointer;
+
+      --tile-width: 3rem;
+
+      img { width: 3rem; }
+
+      > span { padding: 0 .6rem; }
+    }
   }
 
-  &__add-button,
   &__primary-action,
   &__secondary-action,
   &__quantity-control button,
@@ -236,45 +260,50 @@
     cursor: pointer;
   }
 
-  &__add-button,
   &__primary-action {
     width: 100%;
     min-height: 3rem;
     padding: 0.85rem 1rem;
     border: 0;
-    border-radius: 0.9rem;
-    background: linear-gradient(135deg, vars.$color-red 0%, vars.$color-Brouilly-D 100%);
-    color: vars.$color-white;
+    background-color: vars.$color-yellow;
+    color: vars.$color-black;
     font-weight: 700;
-    box-shadow: 0 0.9rem 1.4rem rgba(vars.$color-red, 0.16);
+    transition: background-color .3s, color .3s;
+
+    &:hover {
+      background-color: vars.$color-black;
+      color: vars.$color-white;
+    }
   }
 
   &__secondary-action {
     min-height: 3rem;
     padding: 0.8rem 1rem;
     border: 1px solid rgba(vars.$color-black, 0.08);
-    border-radius: 0.9rem;
     background: rgba(vars.$color-white, 0.92);
     color: vars.$color-dgrey;
     font-weight: 700;
   }
 
+  &__card--chosen &__quantity-control button:last-child { background-color: vars.$color-yellow; }
+
+  &__quantity-control [aria-disabled="true"] { color: vars.$color-lgrey; cursor: default; }
+
   &__quantity-control {
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     min-height: 3rem;
-    padding: 0.35rem;
+    padding: 0.25rem;
     border: 1px solid rgba(vars.$color-black, 0.08);
-    border-radius: 0.9rem;
     background: rgba(vars.$color-black, 0.03);
 
     button {
       width: 2.35rem;
       height: 2.35rem;
       border: 0;
-      border-radius: 0.7rem;
       background: rgba(vars.$color-white, 0.95);
       color: vars.$color-black;
       font-size: 1.2rem;
@@ -293,7 +322,6 @@
       button {
         width: 2rem;
         height: 2rem;
-        border-radius: 0.55rem;
       }
 
       span {
@@ -383,7 +411,6 @@
     align-content: start;
     padding: 0.6rem 0.4rem;
     border: 1px solid rgba(vars.$color-black, 0.08);
-    border-radius: 0.95rem;
     background: rgba(vars.$color-white, 0.7);
     color: vars.$color-dgrey;
     text-align: center;
@@ -472,7 +499,6 @@
 
   &__cart-empty {
     padding: 1.1rem;
-    border-radius: 1rem;
     background: rgba(vars.$color-white, 0.82);
     color: vars.$color-dgrey;
   }
@@ -483,7 +509,6 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 0.9rem 1rem;
-    border-radius: 1rem;
     background: rgba(vars.$color-white, 0.92);
     box-shadow: 0 0.8rem 1.3rem rgba(vars.$color-black, 0.05);
   }
@@ -562,7 +587,6 @@
     padding: 0.78rem 0.85rem;
     box-sizing: border-box;
     border: 1px solid #767676;
-    border-radius: 0.85rem;
     background: rgba(vars.$color-white, 0.94);
     color: vars.$color-black;
     font: inherit;
@@ -604,6 +628,40 @@
       min-height: unset;
     }
 
+    // Low cards: the bottle on the left, the text and the button on the right
+    &__card {
+      grid-template: 1fr / 6.4rem minmax(0, 1fr);
+    }
+
+    &__card-media {
+      position: relative;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+
+      // wider than its column: the photo is mostly empty around the bottle
+      > img {
+        position: absolute;
+        top: .6rem;
+        left: 50%;
+        width: 30rem;
+        height: calc(100% - 1.2rem);
+        max-height: 13rem;
+        transform: translateX(-50%);
+      }
+    }
+
+    &__card-placeholder { min-height: 0; border: 0; }
+
+    &__card-placeholder img { width: 4rem; height: auto; }
+
+    &__card-body {
+      gap: .7rem;
+      padding: .9rem .9rem .9rem .3rem;
+    }
+
+    &__card-copy { gap: .3rem; }
+
     &__request-grid--three {
       grid-template-columns: 1fr;
     }
@@ -626,17 +684,19 @@
       grid-template-columns: 1fr;
     }
 
-    &__card-media {
-      min-height: 14rem;
-    }
+    &__catalog { gap: .7rem; }
+
+    // the text is on the wine's page
+    &__card-description { display: none; }
 
     &__cart-trigger {
       top: auto;
-      right: 1rem;
+      // on the bottles' side, clear of the buttons
+      right: auto;
+      left: 1rem;
       bottom: calc(var(--navbar-bottom) + 1rem);
     }
 
-    &__card-meta,
     &__request-grid--two {
       grid-template-columns: 1fr;
     }
@@ -677,10 +737,20 @@
   }
 }
 
+@media only screen and (max-width: 360px) {
+  .boutique__card-actions .cta { background-image: none; }
+
+  .boutique__card-actions .cta img { display: none; }
+}
+
+@keyframes boutique-light-up {
+  0%, 50% { opacity: .35; }
+}
+
 @keyframes boutique-cart-in {
   from { transform: translateX(100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .boutique__cart-panel[open] { animation: none; }
+  .boutique__cart-panel[open], .boutique__card { animation: none !important; }
 }
