@@ -13,7 +13,7 @@ import ImageHero from '../../assets/images/DomainePage-9.jpg';
 import ImageVines from '../../assets/images/DomainePage-10.jpg';
 import ImageCellar from '../../assets/images/DomainePage-2.jpg';
 
-// In [brackets]: to be given by the estate before this page goes live
+// Still to come from the estate, for `details`: price, months open, minimum age, departure point
 const copy = {
   fr: {
     title: 'Les vignes en trottinette, la cave en dégustation',
@@ -36,10 +36,6 @@ const copy = {
     wines: 'Découvrir nos vins',
     bookText: 'Indiquez vos envies dans le formulaire. Loisirs Motorsport organise la balade avec le domaine et vous recontacte pour confirmer.',
     details: [
-      ['Tarif', ['[PRIX PAR PERSONNE]']],
-      ['Période', ['[MOIS D’OUVERTURE]']],
-      ['Âge minimum', ['[ÂGE]']],
-      ['Départ', ['[LIEU DE DÉPART]']],
       ['Créneaux', ['Matin, environ 10h à 12h', 'Après-midi, environ 14h à 16h']],
     ],
     formTitle: 'Formulaire de demande pour la balade en trottinette',
@@ -66,10 +62,6 @@ const copy = {
     wines: 'See our wines',
     bookText: 'Tell us what you would like in the form, which is in French. Loisirs Motorsport organises the ride with the estate and will contact you to confirm.',
     details: [
-      ['Price', ['[PRICE PER PERSON]']],
-      ['Season', ['[MONTHS OPEN]']],
-      ['Minimum age', ['[AGE]']],
-      ['Departure', ['[DEPARTURE POINT]']],
       ['Times', ['Morning, about 10 am to 12 pm', 'Afternoon, about 2 to 4 pm']],
     ],
     formTitle: 'Request form for the scooter ride',
