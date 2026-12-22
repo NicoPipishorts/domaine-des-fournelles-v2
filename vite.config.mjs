@@ -15,7 +15,8 @@ const replaceOnce = (html, pattern, value) => {
   return html.replace(pattern, () => value);
 };
 
-const pageHtml = (html, { path, image, title, description }) => {
+// address: the page's official one, or none when it is not known here
+const pageHtml = (html, { path, image, title, description }, address) => {
   if (!existsSync(`public/share/${image}.jpg`)) {
     throw new Error(`public/share/${image}.jpg is missing, the page /${path} needs it`);
   }
@@ -24,7 +25,6 @@ const pageHtml = (html, { path, image, title, description }) => {
     'og:type': 'website',
     'og:site_name': 'Domaine des Fournelles',
     'og:locale': 'fr_FR',
-    'og:url': `${SITE}/${path}`,
     'og:title': title.split(' | ')[0],
     'og:description': description,
     'og:image': `${SITE}/share/${image}.jpg`,
@@ -37,6 +37,7 @@ const pageHtml = (html, { path, image, title, description }) => {
     `<title>${escape(title)}</title>`,
     ...Object.entries(properties).map(([name, value]) => `<meta property="${name}" content="${escape(value)}" />`),
     '<meta name="twitter:card" content="summary_large_image" />',
+    ...(address ? [`<link rel="canonical" href="${address}" />`, `<meta property="og:url" content="${address}" />`] : []),
   ].join('\n    ');
 
   return replaceOnce(
@@ -46,23 +47,37 @@ const pageHtml = (html, { path, image, title, description }) => {
   );
 };
 
-// One index.html per page, each with its own title, description and share image.
-// Any other address still gets the home page's (rewrites in vercel.json).
+// One index.html per page, each with its own title, description and share image,
+// and the sitemap. For the other addresses, the home page's without an official
+// address: app.html for the admin and a wine added there (rewrites in
+// vercel.json), 404.html for the unknown ones, which Vercel sends as "not found".
 const sharePages = {
   name: 'share-pages',
   enforce: 'post',
   generateBundle(_options, bundle) {
     const { source } = bundle['index.html'];
 
-    sharedPages.forEach((page) => {
-      const html = pageHtml(source, page);
+    const emit = (fileName, content) => this.emitFile({ type: 'asset', fileName, source: content });
+    const addresses = sharedPages.map((page) => `${SITE}/${page.path}`);
+
+    sharedPages.forEach((page, index) => {
+      const html = pageHtml(source, page, addresses[index]);
 
       if (page.path) {
-        this.emitFile({ type: 'asset', fileName: `${page.path}/index.html`, source: html });
+        emit(`${page.path}/index.html`, html);
       } else {
         bundle['index.html'].source = html;
+        emit('app.html', pageHtml(source, page));
+        emit('404.html', pageHtml(source, page));
       }
     });
+
+    emit('sitemap.xml', [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...addresses.map((address) => `  <url><loc>${address}</loc></url>`),
+      '</urlset>\n',
+    ].join('\n'));
   },
 };
 
