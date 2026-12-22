@@ -2,6 +2,17 @@
   "outputDirectory": "build",
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "domaine-des-fournelles-v2.vercel.app"
+        }
+      ],
+      "destination": "https://www.domainedesfournelles.com/$1",
+      "permanent": true
+    },
+    {
       "source": "/visites",
       "destination": "/visites/trottinette",
       "permanent": false
@@ -9,8 +20,12 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!api/|@vite/|@react-refresh|src/|node_modules/|.*\\..*).*)",
-      "destination": "/index.html"
+      "source": "/admin/:path*",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/vins/:slug",
+      "destination": "/app.html"
     }
   ],
   "headers": [
