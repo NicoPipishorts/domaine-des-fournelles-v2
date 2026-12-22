@@ -20,7 +20,7 @@ export const titles = {
 export const sharedPages = [
   {
     path: '', image: 'accueil', title: titles.hero.fr,
-    description: 'Vigneron à Saint-Lager, dans le Beaujolais : Brouilly, Côte de Brouilly, rosé et blanc de Gamay. Découvrez nos vins et préparez votre commande.',
+    description: 'Artisan Vigneron à Saint-Lager, dans le Beaujolais : Brouilly, Côte de Brouilly, rosé et blanc de Gamay. Découvrez nos vins et préparez votre commande.',
   },
   {
     path: 'domaine', image: 'domaine', title: titles.domaine.fr,
