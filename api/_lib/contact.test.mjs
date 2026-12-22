@@ -9,7 +9,7 @@ const valid = {
 
 test('a complete message keeps accents and the full phone number', () => {
   const { email } = buildContactEmail(valid);
-  assert.equal(email.subject, 'Message du site : Jean-François Müller');
+  assert.equal(email.subject, '[Site Internet][Contact] Jean-François Müller');
   assert.equal(email.replyTo, 'jf@example.com');
   assert.match(email.text, /\+33 6 79 17 27 53/);
 });
@@ -23,4 +23,10 @@ test('missing or malformed fields are refused', () => {
 
 test('a line break cannot reach the subject', () => {
   assert.doesNotMatch(buildContactEmail({ ...valid, lname: 'X\r\nBcc: a@b.fr' }).email.subject, /[\r\n]/);
+});
+
+test('what a visitor types cannot add HTML to the email', () => {
+  const { email } = buildContactEmail({ ...valid, lname: '<b>x</b>', message: 'a\n<img src=x onerror=1>' });
+  assert.doesNotMatch(email.html, /<b>x|<img src=x/);
+  assert.match(email.html, /a<br>&lt;img src=x/);
 });
