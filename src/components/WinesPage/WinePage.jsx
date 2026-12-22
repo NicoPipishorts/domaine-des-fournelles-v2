@@ -156,7 +156,7 @@ const WinePage = ({ lang }) => {
             <div className="winepage__intro">
               <h1>{name}</h1>
               <p>{wine.tagline[lang]}</p>
-              {wine.intro ? <p className="winepage__short">{wine.intro[lang]}</p> : null}
+              {wine.intro[lang] ? <p className="winepage__short">{wine.intro[lang]}</p> : null}
               <Link className="cta cta--wine" to={`/boutique#${wine.bottle}`}>
                 <img src={IconBoutique} alt="" />
                 <span>{labels.order[lang]}</span>

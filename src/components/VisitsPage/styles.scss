@@ -8,6 +8,9 @@
 
   p, dl, dd { margin: 0; }
 
+  // emptied in the admin
+  p:empty { display: none; }
+
   h1 {
     @include vars.plain-title(3.2rem);
     text-wrap: balance;

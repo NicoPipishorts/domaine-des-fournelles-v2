@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { hasSupabaseConfig, supabaseClient, wineBucketName } from '../../supabase/client';
 import logo from '../../assets/images/PageLogo-B.png';
-import { contactPageDefault, domainPageDefault, getDomainParagraphEntries } from '../../content/site';
+import { getDomainParagraphEntries, siteContentDefaults } from '../../content/site';
 import './styles.scss';
 
 const emptyCredentials = {
@@ -12,7 +12,52 @@ const emptyCredentials = {
 const adminSections = [
   { id: 'products', label: 'Produits', description: 'Catalogue vins', enabled: true },
   { id: 'domain', label: 'Domaine', description: 'Présentation du domaine', enabled: true },
+  { id: 'visits', label: 'Visites', description: 'Balade en trottinette', enabled: true },
   { id: 'contact', label: 'Contact', description: 'Coordonnées et formulaire', enabled: true },
+];
+
+const siteContentKeys = {
+  domain: 'domain_page',
+  visits: 'visits_page',
+  contact: 'contact_page',
+};
+
+const visitsFieldGroups = [
+  {
+    title: 'Infos pratiques',
+    description: 'Une ligne vide en français n’apparaît pas sur le site. Sans texte anglais, le français est affiché.',
+    fields: [
+      { key: 'price', label: 'Prix', placeholder: 'Ex. 45 € par personne' },
+      { key: 'months', label: 'Saison', placeholder: 'Ex. D’avril à octobre' },
+      { key: 'age', label: 'Âge minimum', placeholder: 'Ex. 14 ans' },
+      { key: 'departure', label: 'Départ', placeholder: 'Ex. Au domaine, 137 Montée de Godefroy' },
+      { key: 'times', label: 'Créneaux (un par ligne)', rows: 3 },
+    ],
+  },
+  {
+    title: 'Haut de page',
+    fields: [
+      { key: 'title', label: 'Titre' },
+      { key: 'partner', label: 'Partenaire' },
+      { key: 'intro', label: 'Introduction', rows: 4 },
+    ],
+  },
+  {
+    title: 'Les quatre points clés',
+    description: 'Un point sans texte en gras en français n’apparaît pas sur le site.',
+    fields: [1, 2, 3, 4].flatMap((number) => [
+      { key: `fact${number}`, label: `Point ${number}, en gras` },
+      { key: `fact${number}Label`, label: `Point ${number}, précision` },
+    ]),
+  },
+  {
+    title: 'Textes',
+    fields: [
+      { key: 'vinesText', label: 'À travers les vignes', rows: 4 },
+      { key: 'cellarText', label: 'À la cave', rows: 4 },
+      { key: 'bookText', label: 'Au-dessus du formulaire', rows: 4 },
+    ],
+  },
 ];
 
 const profileFields = [
@@ -44,12 +89,6 @@ const characterFields = [
   { label: 'Boisé', path: 'caract.boise' },
   { label: 'Acidité', path: 'caract.acidite' },
 ];
-
-const localizedFieldsBySection = {
-  products: ['wineName', 'desc', 'assoc'],
-  domain: ['title', 'paragraphs'],
-  contact: ['left'],
-};
 
 const serialize = (value) => JSON.stringify(value);
 
@@ -107,13 +146,14 @@ const Field = ({
   </label>
 );
 
-const TextareaField = ({ label, value, onChange, rows = 6 }) => (
+const TextareaField = ({ label, value, onChange, placeholder, rows = 6 }) => (
   <label className="admin-page__field">
     <span className="admin-page__field-label">{label}</span>
     <textarea
       className="admin-page__textarea"
       value={value}
       onChange={onChange}
+      placeholder={placeholder}
       rows={rows}
     />
   </label>
@@ -293,17 +333,12 @@ const AdminPage = () => {
   const [activeSection, setActiveSection] = useState('products');
   const [wines, setWines] = useState([]);
   const [originalWines, setOriginalWines] = useState([]);
-  const [siteContent, setSiteContent] = useState({
-    domain_page: domainPageDefault,
-    contact_page: contactPageDefault,
-  });
-  const [originalSiteContent, setOriginalSiteContent] = useState({
-    domain_page: domainPageDefault,
-    contact_page: contactPageDefault,
-  });
+  const [siteContent, setSiteContent] = useState(siteContentDefaults);
+  const [originalSiteContent, setOriginalSiteContent] = useState(siteContentDefaults);
   const [activeLocaleBySection, setActiveLocaleBySection] = useState({
     products: 'fr',
     domain: 'fr',
+    visits: 'fr',
     contact: 'fr',
   });
   const [selectedBottle, setSelectedBottle] = useState('');
@@ -324,6 +359,10 @@ const AdminPage = () => {
       title: 'Gestion de la page Domaine',
       copy: 'Mettez à jour les contenus éditoriaux bilingues affichés sur la page Domaine.',
     },
+    visits: {
+      title: 'Gestion de la page Visites',
+      copy: 'Mettez à jour les infos pratiques et les textes de la balade en trottinette.',
+    },
     contact: {
       title: 'Gestion de la page Contact',
       copy: 'Ajustez les coordonnées et les contenus éditoriaux utilisés sur la page Contact.',
@@ -335,14 +374,8 @@ const AdminPage = () => {
     setWines([]);
     setOriginalWines([]);
     setSelectedBottle('');
-    setSiteContent({
-      domain_page: domainPageDefault,
-      contact_page: contactPageDefault,
-    });
-    setOriginalSiteContent({
-      domain_page: domainPageDefault,
-      contact_page: contactPageDefault,
-    });
+    setSiteContent(siteContentDefaults);
+    setOriginalSiteContent(siteContentDefaults);
     setPendingNavigation(null);
     setSuccessMessage('');
     setErrorMessage(nextErrorMessage);
@@ -512,17 +545,9 @@ const AdminPage = () => {
     [originalWines, selectedBottle],
   );
 
-  const activeSiteContent = activeSection === 'domain'
-    ? siteContent.domain_page
-    : activeSection === 'contact'
-      ? siteContent.contact_page
-      : null;
+  const activeSiteContent = siteContent[siteContentKeys[activeSection]];
 
-  const originalActiveSiteContent = activeSection === 'domain'
-    ? originalSiteContent.domain_page
-    : activeSection === 'contact'
-      ? originalSiteContent.contact_page
-      : null;
+  const originalActiveSiteContent = originalSiteContent[siteContentKeys[activeSection]];
 
   const activeLocale = activeLocaleBySection[activeSection] || 'fr';
   const currentSectionPresentation = sectionPresentation[activeSection] || sectionPresentation.products;
@@ -543,11 +568,15 @@ const AdminPage = () => {
 
       const current = {
         wineName: selectedWine.wineName?.[locale] || '',
+        tagline: selectedWine.tagline?.[locale] || '',
+        intro: selectedWine.intro?.[locale] || '',
         desc: selectedWine.desc?.[locale] || '',
         assoc: selectedWine.assoc?.[locale] || '',
       };
       const original = {
         wineName: originalSelectedWine.wineName?.[locale] || '',
+        tagline: originalSelectedWine.tagline?.[locale] || '',
+        intro: originalSelectedWine.intro?.[locale] || '',
         desc: originalSelectedWine.desc?.[locale] || '',
         assoc: originalSelectedWine.assoc?.[locale] || '',
       };
@@ -572,6 +601,12 @@ const AdminPage = () => {
         title: original?.title?.[locale] || '',
         paragraphs: originalParagraphs,
       });
+    }
+
+    if (sectionId === 'visits') {
+      const inLocale = (content) => Object.values(content.visits_page).map((text) => text[locale]);
+
+      return serialize(inLocale(siteContent)) !== serialize(inLocale(originalSiteContent));
     }
 
     if (sectionId === 'contact') {
@@ -794,7 +829,7 @@ const AdminPage = () => {
     setErrorMessage('');
     setSuccessMessage('');
 
-    const contentKey = activeSection === 'domain' ? 'domain_page' : 'contact_page';
+    const contentKey = siteContentKeys[activeSection];
 
     const { response, payload, unauthorized } = await adminFetch('/api/admin/site', {
       method: 'PUT',
@@ -826,7 +861,7 @@ const AdminPage = () => {
       ...current,
       [payload.saved.key]: structuredClone(payload.saved.value),
     }));
-    setSuccessMessage(activeSection === 'domain' ? 'Contenu Domaine enregistré.' : 'Contenu Contact enregistré.');
+    setSuccessMessage(`Contenu ${adminSections.find((section) => section.id === activeSection).label} enregistré.`);
     setSaving(false);
     return true;
   };
@@ -844,20 +879,12 @@ const AdminPage = () => {
       return;
     }
 
-    if (activeSection === 'domain') {
-      setSiteContent((current) => ({
-        ...current,
-        domain_page: structuredClone(originalSiteContent.domain_page),
-      }));
-      return;
-    }
+    const contentKey = siteContentKeys[activeSection];
 
-    if (activeSection === 'contact') {
-      setSiteContent((current) => ({
-        ...current,
-        contact_page: structuredClone(originalSiteContent.contact_page),
-      }));
-    }
+    setSiteContent((current) => ({
+      ...current,
+      [contentKey]: structuredClone(originalSiteContent[contentKey]),
+    }));
   };
 
   const executeNavigation = (navigation) => {
@@ -1146,6 +1173,19 @@ const AdminPage = () => {
                       value={selectedWine.wineName[activeLocale]}
                       onChange={(event) => updateWineField(`wineName.${activeLocale}`, event.target.value)}
                     />
+                    <Field
+                      label={`Sous le nom ${activeLocale.toUpperCase()}`}
+                      value={selectedWine.tagline[activeLocale]}
+                      onChange={(event) => updateWineField(`tagline.${activeLocale}`, event.target.value)}
+                      placeholder="Vide : l’appellation est affichée"
+                    />
+                    <TextareaField
+                      label={`Introduction en haut de la page ${activeLocale.toUpperCase()}`}
+                      value={selectedWine.intro[activeLocale]}
+                      onChange={(event) => updateWineField(`intro.${activeLocale}`, event.target.value)}
+                      placeholder="Vide : rien n’est affiché"
+                      rows={3}
+                    />
                     <TextareaField
                       label={`Description ${activeLocale.toUpperCase()}`}
                       value={selectedWine.desc[activeLocale]}
@@ -1303,6 +1343,59 @@ const AdminPage = () => {
                 ))}
               </div>
             </PanelSection>
+          </form>
+        ) : null}
+
+        {!loading && activeSection === 'visits' ? (
+          <form className="admin-page__content-editor" onSubmit={handleSaveSiteContent}>
+            <div className="admin-page__editor-head">
+              <div>
+                <p className="admin-page__editor-label">Contenu éditorial</p>
+                <h2>Page Visites</h2>
+                <p>Balade en trottinette. Le formulaire se modifie chez Loisirs Motorsport.</p>
+              </div>
+              <button type="submit" disabled={saving || !siteDirty} className="admin-page__primary-button">
+                {saving ? 'Enregistrement…' : siteDirty ? 'Enregistrer' : 'À jour'}
+              </button>
+            </div>
+
+            <div className="admin-page__locale-bar">
+              <div className="admin-page__locale-tabs">
+                {['fr', 'en'].map((locale) => (
+                  <button
+                    key={locale}
+                    type="button"
+                    className={`admin-page__locale-tab${activeLocale === locale ? ' admin-page__locale-tab--active' : ''}`}
+                    onClick={() => setActiveLocaleBySection((current) => ({ ...current, visits: locale }))}
+                  >
+                    {locale.toUpperCase()}
+                    {getLocaleDirty('visits', locale) ? <span className="admin-page__locale-dot" /> : null}
+                  </button>
+                ))}
+              </div>
+              <p className="admin-page__locale-help">Une seule langue est éditée à la fois pour une lecture plus nette.</p>
+            </div>
+
+            {visitsFieldGroups.map((group) => (
+              <PanelSection key={group.title} title={group.title} description={group.description}>
+                <div className="admin-page__fields-grid admin-page__fields-grid--two">
+                  {group.fields.map(({ key, label, placeholder, rows }) => {
+                    const Input = rows ? TextareaField : Field;
+
+                    return (
+                      <Input
+                        key={key}
+                        label={`${label} ${activeLocale.toUpperCase()}`}
+                        value={siteContent.visits_page[key][activeLocale]}
+                        onChange={(event) => updateSiteField('visits_page', `${key}.${activeLocale}`, event.target.value)}
+                        placeholder={placeholder}
+                        rows={rows}
+                      />
+                    );
+                  })}
+                </div>
+              </PanelSection>
+            ))}
           </form>
         ) : null}
 

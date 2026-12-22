@@ -1,23 +1,5 @@
 import { supabaseClient, wineBucketName } from './client';
 
-const wineColumns = `
-  bottle,
-  order_index,
-  wine_name,
-  region,
-  appel,
-  cepage,
-  conditionnement,
-  price,
-  garde,
-  temp,
-  description,
-  pairing,
-  caract,
-  bottle_image_path,
-  title_image_path
-`;
-
 const toPublicUrl = (path) => {
   if (!path || !supabaseClient) {
     return '';
@@ -38,6 +20,8 @@ export const normalizeSupabaseWine = (wine) => ({
   price: wine.price || '',
   garde: wine.garde,
   temp: wine.temp,
+  tagline: wine.tagline,
+  intro: wine.intro,
   desc: wine.description,
   assoc: wine.pairing,
   caract: wine.caract,
@@ -56,7 +40,7 @@ export async function fetchPublicWines() {
 
   const { data, error } = await supabaseClient
     .from('wines')
-    .select(wineColumns)
+    .select('*')
     .order('order_index', { ascending: true });
 
   if (error) {

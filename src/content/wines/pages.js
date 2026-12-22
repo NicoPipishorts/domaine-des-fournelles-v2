@@ -1,5 +1,6 @@
-// Address, colours and short texts of each wine's page. The rest of the text
-// comes from the wine itself (Supabase, edited in the admin).
+// Address and colours of each wine's page. The text comes from the wine itself
+// (Supabase, edited in the admin); tagline and intro are the ones shown until
+// they are saved there.
 // light, dark: background. text: on it. accent: headings and dots.
 const pages = {
   Elixir: {
@@ -60,11 +61,22 @@ const pages = {
   },
 };
 
-// A wine added in the admin has a page too, in neutral colours
-export const wineForPage = (wine) => ({
-  slug: wine.bottle.toLowerCase(),
-  light: '#4b4644', dark: '#33302F', text: '#fefefe', accent: '#fefefe',
-  tagline: { fr: wine.appel, en: wine.appel },
-  ...pages[wine.bottle],
-  ...wine,
+export const shortTexts = ({ bottle, tagline, intro }) => ({
+  tagline: tagline || pages[bottle]?.tagline || { fr: '', en: '' },
+  intro: intro || pages[bottle]?.intro || { fr: '', en: '' },
 });
+
+// A wine added in the admin has a page too, in neutral colours.
+// Emptied in the admin: the tagline becomes the appellation, the intro goes.
+export const wineForPage = (wine) => {
+  const { tagline, intro } = shortTexts(wine);
+
+  return {
+    slug: wine.bottle.toLowerCase(),
+    light: '#4b4644', dark: '#33302F', text: '#fefefe', accent: '#fefefe',
+    ...pages[wine.bottle],
+    ...wine,
+    tagline: { fr: tagline.fr || wine.appel, en: tagline.en || tagline.fr || wine.appel },
+    intro: { fr: intro.fr, en: intro.fr && (intro.en || intro.fr) },
+  };
+};

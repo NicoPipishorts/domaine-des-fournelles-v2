@@ -21,6 +21,8 @@ create table if not exists public.wines (
 alter table public.wines add column if not exists bottle_image_path text;
 alter table public.wines add column if not exists title_image_path text;
 alter table public.wines add column if not exists price text;
+alter table public.wines add column if not exists tagline jsonb;
+alter table public.wines add column if not exists intro jsonb;
 
 create or replace function public.set_updated_at()
 returns trigger
