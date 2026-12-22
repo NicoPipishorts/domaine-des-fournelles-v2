@@ -23,7 +23,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test api/_lib/*.test.mjs",
+    "test": "node --test api/_lib/*.test.mjs src/components/HeroPage/*.test.mjs",
     "supabase:seed": "node scripts/seed-supabase-wines.mjs"
   },
   "browserslist": {

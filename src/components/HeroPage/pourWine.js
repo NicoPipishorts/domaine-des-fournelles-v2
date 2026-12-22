@@ -1,210 +1,292 @@
-// Red wine poured from the top of the window: it hits the bottom, fills the
-// window, then drains away. onFull is called while nothing else can be seen,
-// so that the page can change behind it.
+// Red wine poured from the top of the window: it splashes at the bottom, rises
+// until the window is full, then drains away. onFull is called while nothing
+// else can be seen, so that the page can change behind it.
 
-const FALL = 0.42; // seconds: the pour reaches the bottom
-const FILL = 1.35;
-const HOLD = 0.2;
-const DRAIN = 0.75;
+import { createFluid, PER_CELL, ROW } from './fluid';
+
+// Heights are in windows: the same pour on a phone and on a computer
+const FILL = 3; // seconds of pouring
+const SPEED = 1.2; // of the wine as it comes in, per second
+const GRAVITY = 3;
+const FALL = 1.5; // the gravity when it drains
+const CLOSE = 0.4; // seconds: the last gaps at the top close
+const HOLD = 0.12;
+const DRAIN = 1.8;
+const LONGEST = 8; // seconds, for a device that can't keep up
+
 const STEP = 1 / 120;
-const COLUMN = 8; // the surface: one height every 8 pixels
-const SPLASH = 90; // room above the window for the waves
+const MARGIN = 2.5; // cells hidden on each side, where the walls are
+const ABOVE = 7; // and over the window, where the wine comes in
 
-const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - ((2 - 2 * x) ** 2) / 2);
-const progress = (time, start, length) => Math.min(1, Math.max(0, (time - start) / length));
+const SPOTS = `#version 300 es
+in vec4 spot; // position, light, size
+uniform vec2 cells;
+uniform float dot;
+out float light;
+void main() {
+  gl_Position = vec4(spot.xy / cells * 2. - 1., 0., 1.);
+  gl_PointSize = dot * spot.w;
+  light = spot.z;
+}`;
+
+const SPOT = `#version 300 es
+precision mediump float;
+in float light;
+out vec4 color;
+void main() {
+  vec2 from = gl_PointCoord * 2. - 1.;
+  float near = max(0., 1. - dot(from, from));
+  color = vec4(near * near, near * near * light, 0., 1.);
+}`;
+
+const WINDOW = `#version 300 es
+in vec2 corner;
+out vec2 place;
+void main() {
+  place = corner * .5 + .5;
+  gl_Position = vec4(corner, 0., 1.);
+}`;
+
+// The spots add up: where there is enough of them there is wine, and the slope
+// of the sum tells how the light falls on it
+const WINE = `#version 300 es
+precision highp float;
+in vec2 place;
+uniform sampler2D spots;
+uniform vec2 cells;
+uniform vec2 shown;
+uniform float full;
+out vec4 color;
+
+float thick(vec2 at) { return 1. - exp(-.4 * (texture(spots, at).r + full)); }
+
+void main() {
+  vec2 at = (vec2(${MARGIN}) + place * shown) / cells;
+  vec2 near = .45 / cells;
+  vec2 sum = texture(spots, at).rg;
+  float wine = sum.r + full;
+  float edge = fwidth(wine) + .02;
+  float cover = smoothstep(.75 - edge, .75 + edge, wine);
+  if (cover <= 0.) { color = vec4(0.); return; }
+
+  float deep = thick(at);
+  vec2 slope = vec2(
+    thick(at + vec2(near.x, 0.)) - thick(at - vec2(near.x, 0.)),
+    thick(at + vec2(0., near.y)) - thick(at - vec2(0., near.y)));
+  vec3 facing = normalize(vec3(-slope * 2.4, 1.));
+  float light = sum.g / max(wine, .001);
+
+  vec3 body = mix(vec3(.12, .008, .03), vec3(.36, .035, .1), smoothstep(0., 1., place.y));
+  vec3 thin = vec3(.55, .03, .12);
+  vec3 tint = mix(thin, body, smoothstep(.2, .8, deep));
+  tint += vec3(.3, .03, .08) * (light - .3);
+  tint *= .82 + .3 * dot(facing, normalize(vec3(-.4, .7, .8)));
+
+  float shine = pow(max(0., dot(facing, normalize(vec3(-.45, .75, 1.1)))), 42.);
+  float flatShine = pow(normalize(vec3(-.45, .75, 1.1)).z, 42.);
+  tint += vec3(1., .7, .72) * max(0., shine - flatShine) * .5;
+
+  color = vec4(tint, 1.) * cover;
+}`;
+
+const program = (gl, vertex, fragment) => {
+  const made = gl.createProgram();
+
+  [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, source]) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(made, shader);
+  });
+  gl.bindAttribLocation(made, 0, vertex === SPOTS ? 'spot' : 'corner');
+  gl.linkProgram(made);
+
+  return gl.getProgramParameter(made, gl.LINK_STATUS) ? made : null;
+};
 
 const pourWine = (onFull) => {
   const canvas = document.createElement('canvas');
+  const gl = canvas.getContext('webgl2', { antialias: false });
+  const drawn = gl && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  const spotsProgram = drawn && program(gl, SPOTS, SPOT);
+  const wineProgram = drawn && program(gl, WINDOW, WINE);
+
+  // An old device: the page changes without the wine
+  if (!spotsProgram || !wineProgram) {
+    onFull();
+    return;
+  }
+
   canvas.className = 'hero-wine';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.append(canvas);
 
   const { width, height } = canvas.getBoundingClientRect();
-  const scale = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  const sharp = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * sharp);
+  canvas.height = Math.round(height * sharp);
 
-  const context = canvas.getContext('2d');
-  context.scale(scale, scale);
+  // More particles on a large window, within what a phone can move
+  const wanted = Math.min(11000, 5000 + (width * height) / 170);
+  const cell = Math.sqrt((width * height * PER_CELL) / wanted);
+  const shown = [width / cell, height / cell];
+  const columns = Math.ceil(shown[0] + 2 * MARGIN);
+  const rows = Math.ceil(shown[1] + MARGIN + ABOVE);
+  const tall = shown[1];
+  const most = Math.round((columns - 2) * (tall + MARGIN) * PER_CELL);
+  const fluid = createFluid(columns, rows, most);
 
-  const wine = context.createLinearGradient(0, 0, 0, height);
-  wine.addColorStop(0, '#8c1833');
-  wine.addColorStop(0.45, '#640d25');
-  wine.addColorStop(1, '#2c040e');
+  // The sum of the spots, in a picture of its own
+  const fine = Math.min(1, 9 / cell) * cell;
+  const picture = [Math.round(columns * fine), Math.round(rows * fine)];
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, ...picture, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const target = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
 
-  const center = width / 2;
-  const thickness = Math.min(38, Math.max(18, width * 0.04));
-  const pour = context.createLinearGradient(center - thickness / 2, 0, center + thickness / 2, 0);
-  pour.addColorStop(0, '#45071a');
-  pour.addColorStop(0.28, '#7d1230');
-  pour.addColorStop(0.36, '#c4506c');
-  pour.addColorStop(0.46, '#7d1230');
-  pour.addColorStop(1, '#3a0514');
+  const corners = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const spots = new Float32Array(most * 4);
+  const veins = new Float32Array(most);
+  const sizes = Float32Array.from({ length: most }, () => 0.8 + Math.random() * 0.4);
+  const spotsBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, spotsBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, spots.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.blendFunc(gl.ONE, gl.ONE);
 
-  const count = Math.ceil(width / COLUMN) + 2;
-  const wave = new Float32Array(count);
-  const speed = new Float32Array(count);
-  const middle = Math.round(center / COLUMN);
-  const reach = Math.max(2, Math.round(thickness / COLUMN));
-  let drops = [];
+  gl.useProgram(spotsProgram);
+  gl.uniform2f(gl.getUniformLocation(spotsProgram, 'cells'), columns, rows);
+  gl.uniform1f(gl.getUniformLocation(spotsProgram, 'dot'), 3 * fine);
+  gl.useProgram(wineProgram);
+  gl.uniform2f(gl.getUniformLocation(wineProgram, 'cells'), columns, rows);
+  gl.uniform2f(gl.getUniformLocation(wineProgram, 'shown'), ...shown);
+  const fullPlace = gl.getUniformLocation(wineProgram, 'full');
 
-  const splash = (amount, force, y) => {
-    for (let index = 0; index < amount; index += 1) {
-      const angle = (Math.random() - 0.5) * 2.2;
-      const push = force * (0.35 + Math.random() * 0.65);
-      drops.push({
-        x: center + (Math.random() - 0.5) * thickness,
-        y,
-        dx: Math.sin(angle) * push,
-        dy: -Math.cos(angle) * push,
-        size: 1.5 + Math.random() ** 2 * thickness * 0.24,
-      });
+  const draw = (full) => {
+    for (let n = 0; n < fluid.count; n += 1) {
+      spots[n * 4] = fluid.x[n];
+      spots[n * 4 + 1] = fluid.y[n];
+      // Lighter where it runs fast, with veins that follow the wine
+      spots[n * 4 + 2] = 0.45 * Math.min(1, Math.hypot(fluid.vx[n], fluid.vy[n]) / (tall * 2.5)) + 0.55 * veins[n];
+      spots[n * 4 + 3] = sizes[n];
     }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target);
+    gl.viewport(0, 0, ...picture);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.useProgram(spotsProgram);
+    gl.bindBuffer(gl.ARRAY_BUFFER, spotsBuffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, spots, 0, fluid.count * 4);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.POINTS, 0, fluid.count);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.disable(gl.BLEND);
+    gl.useProgram(wineProgram);
+    gl.uniform1f(fullPlace, full);
+    gl.bindBuffer(gl.ARRAY_BUFFER, corners);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
-  // The surface is a row of springs, each one pulling on its neighbours
-  const move = (time, pouring, surface) => {
-    if (pouring) {
-      for (let index = -reach; index <= reach; index += 1) {
-        const strength = Math.cos((index / reach) * (Math.PI / 2));
-        speed[middle + index] -= strength * (4200 + 3000 * Math.sin(time * 19) + 2200 * Math.random()) * STEP;
+  // As much wine as it takes to fill the window in the time given
+  const stream = (columns - 2) / (FILL * SPEED);
+  let ahead = 0;
+  let odd = false;
+
+  const pour = (time) => {
+    const flow = Math.min(1, 0.45 + time * 1.4);
+    const wide = stream * flow * (1 + 0.12 * Math.sin(time * 6.5) + 0.07 * Math.sin(time * 17));
+    const middle = columns / 2 + Math.sin(time * 2.3) * stream * 0.22;
+    const down = -SPEED * tall;
+
+    for (ahead += SPEED * tall * STEP; ahead > ROW; ahead -= ROW) {
+      odd = !odd;
+      for (let from = odd ? 0 : 0.3; from < wide; from += 0.6) {
+        const side = from / wide - 0.5;
+        veins[fluid.count] = 0.5 + 0.5 * Math.sin(side * 15 + 3 * Math.sin(time * 3.1) + 2 * Math.sin(side * 5 - time * 7));
+        fluid.add(
+          middle + side * wide + (Math.random() - 0.5) * 0.4,
+          rows - 1.4 - ahead + (Math.random() - 0.5) * 0.3,
+          Math.cos(time * 2.3) * stream * 0.4 - side * tall * 0.12,
+          down * (1 - side * side * 0.5),
+        );
       }
     }
-
-    for (let index = 0; index < count; index += 1) {
-      const left = wave[Math.max(0, index - 1)];
-      const right = wave[Math.min(count - 1, index + 1)];
-      speed[index] += ((left + right - 2 * wave[index]) * 5200 - wave[index] * 26 - speed[index] * 1.6) * STEP;
-    }
-
-    for (let index = 0; index < count; index += 1) {
-      wave[index] = Math.max(-SPLASH, Math.min(SPLASH, wave[index] + speed[index] * STEP));
-    }
-
-    drops.forEach((drop) => {
-      drop.dy += 2300 * STEP;
-      drop.x += drop.dx * STEP;
-      drop.y += drop.dy * STEP;
-    });
-    drops = drops.filter((drop) => drop.dy < 0 || drop.y < surface);
   };
 
-  // On top of the ripples, the whole surface swings from side to side, as in a
-  // glass, calming down with time
-  const heightAt = (index, time) => {
-    const x = index / count;
-    const swing = Math.min(1, Math.max(0, (time - FALL) * 3)) * Math.min(30, height * 0.032);
-    return wave[index] + swing * (Math.sin(x * Math.PI * 2 - time * 6.5) * 0.7 + Math.cos(x * Math.PI + time * 5) * 0.6);
-  };
-
-  const drawSurface = (surface, time) => {
-    context.beginPath();
-    context.moveTo(-COLUMN, surface - heightAt(0, time));
-
-    for (let index = 0; index < count - 1; index += 1) {
-      const x = index * COLUMN;
-      const here = heightAt(index, time);
-      context.quadraticCurveTo(x, surface - here, x + COLUMN / 2, surface - (here + heightAt(index + 1, time)) / 2);
+  // The whole window, ready to fall: some parts leave before others
+  const refill = () => {
+    fluid.count = 0;
+    for (let j = 0; fluid.count < most; j += 1) {
+      for (let atX = j % 2 ? 1.3 : 1.6; atX < columns - 1.3; atX += 0.6) {
+        const part = atX / columns;
+        const early = 0.5 + 0.24 * Math.sin(part * 5.3 + 0.6) + 0.16 * Math.sin(part * 13.7 + 2) + 0.1 * Math.sin(part * 31 + 1);
+        veins[fluid.count] = 0.5 + 0.5 * Math.sin(part * 19 + 2 * Math.sin(j * 0.12 + part * 4));
+        fluid.add(atX, 1.3 + j * ROW, 0, -tall * (0.1 + 0.55 * early + 0.05 * Math.random()));
+      }
     }
   };
 
-  const draw = (time, top, bottom, surface) => {
-    context.clearRect(0, 0, width, height);
-
-    if (bottom > top) {
-      // Narrower as it falls, and never quite straight
-      const edge = (y, side) => center
-        + Math.sin(y * 0.006 - time * 9) * thickness * 0.16
-        + side * (thickness / 2) * (1.1 - 0.45 * Math.sqrt(y / height) + 0.13 * Math.sin(y * 0.03 - time * 30 + side * 0.7));
-      const tip = Math.min(bottom, height);
-
-      context.beginPath();
-      context.moveTo(edge(top, -1), top);
-      for (let y = top; y < tip; y += 14) context.lineTo(edge(y, -1), y);
-      context.quadraticCurveTo(edge(tip, -1), tip + thickness / 2, center, tip + thickness / 2);
-      context.quadraticCurveTo(edge(tip, 1), tip + thickness / 2, edge(tip, 1), tip);
-      for (let y = tip; y > top; y -= 14) context.lineTo(edge(y, 1), y);
-      context.closePath();
-      context.fillStyle = pour;
-      context.fill();
-    }
-
-    context.fillStyle = '#7d1230';
-    drops.forEach((drop) => {
-      context.beginPath();
-      context.arc(drop.x, drop.y, drop.size, 0, Math.PI * 2);
-      context.fill();
-    });
-
-    if (surface < height + SPLASH) {
-      drawSurface(surface, time);
-      context.lineTo(width + COLUMN, height);
-      context.lineTo(-COLUMN, height);
-      context.closePath();
-      context.fillStyle = wine;
-      context.fill();
-
-      drawSurface(surface + 1.5, time);
-      context.strokeStyle = 'rgba(226, 120, 143, .55)';
-      context.lineWidth = 3;
-      context.stroke();
-    }
-  };
-
-  const filled = FALL + FILL;
-  const emptying = filled + HOLD;
   let time = 0;
+  let left = 0;
   let previous = null;
-  let hit = false;
+  let started = null;
+  let poured = null; // when the pouring ended
   let changed = false;
+
+  // A second tap, for people in a hurry
+  canvas.addEventListener('click', () => {
+    if (time > 0.6 && poured === null) poured = time;
+  });
 
   const frame = (now) => {
     // At most 50 ms at a time: after a hiccup it goes on from where it was
-    const elapsed = previous === null ? 0 : Math.min(0.05, (now - previous) / 1000);
+    left += previous === null ? 0 : Math.min(0.05, (now - previous) / 1000);
     previous = now;
+    if (started === null) started = now;
 
-    let top;
-    let bottom;
-    let surface;
-    const until = time + elapsed;
+    for (; left >= STEP; left -= STEP) {
+      time += STEP;
 
-    do {
-      time = Math.min(until, time + STEP);
-
-      const level = ease(progress(time, FALL, FILL)) - progress(time, emptying, DRAIN) ** 2;
-      surface = height + SPLASH / 6 - level * (height + SPLASH * 1.6);
-      // Down into the hollow it makes: the wine is drawn over it
-      bottom = time < FALL ? height * progress(time, 0, FALL) ** 1.6 : surface + SPLASH;
-      top = height * 1.1 * progress(time, FALL + FILL * 0.72, 0.4) ** 1.6;
-
-      const pouring = time > FALL && top < surface;
-
-      if (!hit && time >= FALL) {
-        hit = true;
-        splash(46, Math.min(1150, height * 1.25), height);
-      } else if (pouring && Math.random() < 0.16) {
-        splash(1, 520, surface);
+      if (poured === null) {
+        pour(time);
+        if (fluid.count === most || now - started > LONGEST * 1000) poured = time;
       }
 
-      move(time, pouring, surface);
-    } while (time < until);
-
-    if (time >= filled && time < emptying) {
-      context.fillStyle = wine;
-      context.fillRect(0, 0, width, height);
-    } else {
-      draw(time, top, bottom, surface);
+      if (!changed) {
+        fluid.step(STEP, GRAVITY * tall);
+      } else if (time > poured + CLOSE + HOLD) {
+        fluid.step(STEP, FALL * tall, true);
+      }
     }
 
-    if (!changed && time >= filled) {
+    const closed = poured === null ? 0 : Math.min(1, (time - poured) / CLOSE);
+
+    if (closed === 1 && !changed) {
       changed = true;
+      refill();
+      draw(9);
       onFull();
+    } else {
+      draw(changed ? 0 : closed ** 3 * 9);
     }
 
-    if (time < emptying + DRAIN) {
+    if (!changed || (fluid.count > 0 && time < poured + CLOSE + HOLD + DRAIN)) {
       requestAnimationFrame(frame);
     } else {
       canvas.remove();
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
     }
   };
 
