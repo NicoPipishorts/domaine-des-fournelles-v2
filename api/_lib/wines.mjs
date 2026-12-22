@@ -3,24 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { env } from './env.mjs';
-
-const wineColumns = `
-  bottle,
-  order_index,
-  wine_name,
-  region,
-  appel,
-  cepage,
-  conditionnement,
-  price,
-  garde,
-  temp,
-  description,
-  pairing,
-  caract,
-  bottle_image_path,
-  title_image_path
-`;
+import { shortTexts } from '../../src/content/wines/pages.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -56,6 +39,7 @@ const normalizeWine = (wine) => ({
   price: wine.price || '',
   garde: wine.garde,
   temp: wine.temp,
+  ...shortTexts(wine),
   desc: wine.description,
   assoc: wine.pairing,
   caract: wine.caract,
@@ -74,6 +58,8 @@ const toRow = (wine) => ({
   price: wine.price || null,
   garde: wine.garde,
   temp: wine.temp,
+  tagline: wine.tagline || null,
+  intro: wine.intro || null,
   description: wine.desc,
   pairing: wine.assoc,
   caract: wine.caract,
@@ -120,7 +106,7 @@ export async function fetchWines() {
   const client = getAdminClient();
   const { data, error } = await client
     .from('wines')
-    .select(wineColumns)
+    .select('*')
     .order('order_index', { ascending: true });
 
   if (error) {
@@ -137,7 +123,7 @@ export async function saveWine(wine) {
   const { data, error } = await client
     .from('wines')
     .upsert(row, { onConflict: 'bottle' })
-    .select(wineColumns)
+    .select('*')
     .single();
 
   if (error) {
@@ -164,7 +150,7 @@ export async function seedWinesFromLocalFiles() {
   const { data, error } = await client
     .from('wines')
     .upsert(rows, { onConflict: 'bottle' })
-    .select(wineColumns)
+    .select('*')
     .order('order_index', { ascending: true });
 
   if (error) {

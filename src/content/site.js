@@ -94,7 +94,52 @@ export const contactPageDefault = {
   },
 };
 
+// A text empty in French is not shown; one missing in English shows in French.
+export const visitsPageDefault = {
+  title: {
+    fr: 'Les vignes en trottinette, la cave en dégustation',
+    en: 'The vineyards by scooter, the cellar by the glass',
+  },
+  intro: {
+    fr: 'Partez à travers les vignes du Beaujolais en trottinette électrique tout terrain, puis retrouvez le vigneron en cave, à Saint-Lager, pour goûter les vins du domaine.',
+    en: 'Ride through the Beaujolais vineyards on an all-terrain electric scooter, then meet the winemaker in the cellar in Saint-Lager to taste the wines of the estate.',
+  },
+  partner: {
+    fr: 'Une balade organisée avec Loisirs Motorsport.',
+    en: 'A ride organised with Loisirs Motorsport.',
+  },
+  fact1: { fr: 'Environ 20 km', en: 'About 20 km' },
+  fact1Label: { fr: 'de balade dans les vignes', en: 'through the vineyards' },
+  fact2: { fr: '1h30 à 2h', en: '1½ to 2 hours' },
+  fact2Label: { fr: 'sur la trottinette', en: 'on the scooter' },
+  fact3: { fr: '6 à 12 personnes', en: '6 to 12 people' },
+  fact3Label: { fr: 'amis, famille ou collègues', en: 'friends, family or colleagues' },
+  fact4: { fr: 'Cave et dégustation', en: 'Cellar and tasting' },
+  fact4Label: { fr: 'avec le vigneron', en: 'with the winemaker' },
+  vinesText: {
+    fr: 'Chacun a sa trottinette. Le parcours est guidé par GPS et un chauffeur de Loisirs Motorsport vous accompagne pour l’assistance.',
+    en: 'Everyone has their own scooter. The route is guided by GPS, and a driver from Loisirs Motorsport comes along to help if needed.',
+  },
+  cellarText: {
+    fr: 'Au retour, le vigneron vous fait visiter la cave et commente la dégustation.',
+    en: 'When you are back, the winemaker shows you around the cellar and guides the tasting.',
+  },
+  bookText: {
+    fr: 'Indiquez vos envies dans le formulaire. Loisirs Motorsport organise la balade avec le domaine et vous recontacte pour confirmer.',
+    en: 'Tell us what you would like in the form, which is in French. Loisirs Motorsport organises the ride with the estate and will contact you to confirm.',
+  },
+  price: { fr: '', en: '' },
+  months: { fr: '', en: '' },
+  times: {
+    fr: 'Matin, environ 10h à 12h\nAprès-midi, environ 14h à 16h',
+    en: 'Morning, about 10 am to 12 pm\nAfternoon, about 2 to 4 pm',
+  },
+  age: { fr: '', en: '' },
+  departure: { fr: '', en: '' },
+};
+
 export const siteContentDefaults = {
   domain_page: domainPageDefault,
   contact_page: contactPageDefault,
+  visits_page: visitsPageDefault,
 };
