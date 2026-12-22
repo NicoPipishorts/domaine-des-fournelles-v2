@@ -53,7 +53,7 @@ const pages = {
   },
   Passion: {
     slug: 'passion', light: '#eecdcb', dark: '#d9bab8', text: '#151515', accent: '#7a1a31',
-    tagline: { fr: 'Rosé, Beaujolais Village', en: 'Rosé, Beaujolais Village' },
+    tagline: { fr: 'Rosé, Beaujolais-Villages', en: 'Rosé, Beaujolais-Villages' },
     intro: {
       fr: 'Un rosé frais et mordant, aux notes fruitées et acidulées, pour les chaudes journées d’été.',
       en: 'A fresh, punchy rosé with fruity, tangy notes, for hot summer days.',
