@@ -1,743 +1,502 @@
 @use '../../styles/vars';
 
+// ----- All the wines, /vins
 
 .winespage {
 
-  &__controls {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: vars.$color-black;
+  color: vars.$color-white;
 
-    // on the bottle screen only, so that it never covers the text below
-    z-index: 4;
-    position: absolute;
-    top: 50vh;
-    transform: translateY(-50%);
-    right: 30px;
-
-  }
-
-  &__controls button {
-
-    padding: 0;
-    border: 0;
-    &:disabled { opacity: .35; cursor: default; }
-
-    z-index: 20;
-    position: relative;
-    width: 5rem;
-    height: 5rem;
+  &__header {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: rgba(vars.$color-black, .6);
-    cursor: pointer;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .3rem 1.6rem;
+    padding: 2.4rem 2rem 1.8rem var(--page-left);
 
+    p { margin: 0; }
   }
 
-  &__controls button:not(:disabled):hover {
-    background: rgba(vars.$color-black, 1)
-  }
+  h1 { @include vars.plain-title(2.7rem); }
 
-  &__controls button:before {
-
-    content: "";
-    position: absolute;
-    width: 1.5rem;
-    height: 1.5rem;
-    border-left: 3px solid vars.$color-white;
-    border-bottom: 3px solid vars.$color-white;
-    transform: rotate(45deg);
-    margin-left: .6rem;
-
-  }
-
-  &__controls li:last-child button:before {
-    transform: rotate(225deg);
-    margin-left: unset;
-    margin-right: .6rem;
-  }
-
-  &__swipe-zone {
-    min-height: 100vh;
-    touch-action: pan-y;
-  }
-  
-  &-wrapper {
-
+  // Four wide panels, then the others share the next row
+  &__list {
     display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    align-items: flex-start;
-    min-width: 200%;
+    flex-wrap: wrap;
+    margin: 0;
+    padding-left: var(--navbar-side);
 
+    li {
+      flex: 1 0 25%;
+      height: clamp(24rem, 72vh, 46rem);
+    }
+
+    a {
+      box-sizing: border-box;
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 .6rem 1.8rem;
+      overflow: hidden;
+      background: linear-gradient(var(--light), var(--dark));
+      color: var(--text);
+      text-align: center;
+      text-decoration: none;
+    }
+
+    img {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      // wider than its column: the photo is mostly empty around the bottle
+      width: 40rem;
+      height: calc(100% - 3.4rem);
+      transform: translateX(-50%);
+      object-fit: contain;
+      transition: transform .3s;
+    }
+
+    a:hover img { transform: translateX(-50%) scale(1.04); }
+
+    strong, span { position: relative; }
+
+    a:focus-visible { outline-offset: -6px; box-shadow: none !important; }
+
+    strong {
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    span {
+      margin-top: .3rem;
+      font-size: .95rem;
+      line-height: 1.35;
+    }
   }
+
+  // Phones held sideways: under the flags
+  @media only screen and (max-height: 450px) {
+    &__header { padding-top: 3.2rem; }
+  }
+
+  @media #{vars.$bottom-navbar} {
+    min-height: calc(100vh - var(--navbar-bottom));
+
+    &__header { padding-right: 5rem; }
+
+    // under the flags, on the left of tablets
+    @media only screen and (min-width: 481px) { &__header { padding-top: 5rem; } }
+
+    &__list {
+      li { flex-basis: 50%; height: 19rem; }
+
+      strong { font-size: 1.2rem; }
+
+      span { min-height: 2.7em; font-size: .85rem; }
+
+      img { height: calc(100% - 5.2rem); }
+    }
+  }
+
+  @media only screen and (min-width: 481px) and (max-width: 900px) and (orientation: portrait) {
+    &__list li { height: 26rem; }
+  }
+
+}
+
+// ----- One wine, /vins/brouilly
+
+.winepage {
+
+  position: relative;
+  background: linear-gradient(var(--dark), var(--light));
+  color: var(--text);
+
+  h1 { @include vars.plain-title(4.6rem); }
+
+  h2::first-letter, dt::first-letter, li::first-letter { text-transform: uppercase; }
 
   &__logo {
-
     z-index: 4;
     position: absolute;
     top: 0;
     right: 0;
-    margin: 1rem;
     width: 180px;
     height: 180px;
-
-    background-image: url(../../assets/images/PageLogo-W.png);
-    background-size: contain;
-    background-repeat: no-repeat;
-
+    margin: 1rem;
+    // the logo's shape, in the colour of the text
+    background-color: var(--text);
+    mask: url(../../assets/images/PageLogo-W.png) center / contain no-repeat;
   }
 
-  &__bottles {
+  &__top {
+    position: relative;
+    height: 100vh;
+    min-height: 36rem;
+    max-height: 60rem;
+    background: radial-gradient(circle at 60% 45%, var(--light), var(--dark) 70%);
+    overflow: hidden;
+    touch-action: pan-y;
+  }
 
-      &--container {
+  // Bottle, text and button: one block, which follows the finger and slides
+  // from one wine to the next
+  &__slide {
+    position: absolute;
+    inset: 0;
+    transform: translateX(var(--drag, 0px));
+    transition: transform .3s;
+  }
 
-        display: none;
-        overflow: hidden;
+  &__top--dragged &__slide { transition: none; }
 
-        &-active {
+  &__bottle {
+    position: absolute;
+    top: 0;
+    left: 63%;
+    height: 100%;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
 
-          display: block;
+  &__intro {
+    position: absolute;
+    top: 48%;
+    left: var(--page-left);
+    transform: translateY(-50%);
+    width: min(32rem, 36vw);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    font-size: 1.1rem;
+    line-height: 1.55;
 
-        }
+    p { margin: 0; }
+  }
 
-        &-slide-next {
-          .winespage__bottles {
-            animation: wine-slide-from-right .45s ease both;
-          }
-        }
+  &__arrows {
+    position: absolute;
+    top: 50%;
+    right: 1.6rem;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
 
-        &-slide-previous {
-          .winespage__bottles {
-            animation: wine-slide-from-left .45s ease both;
-          }
-        }
-      
-      }
+    a {
+      box-sizing: border-box;
+      width: 12rem;
+      min-height: 4.6rem;
+      padding: 0 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: .9rem;
+      background-color: rgba(vars.$color-black, .72);
+      color: vars.$color-white;
+      font-size: .95rem;
+      font-weight: 500;
+      line-height: 1.2;
+      text-decoration: none;
 
-    &--bottle {
-    
-      &-container {
-
-        min-width: 100vw;
-        height: 105vh;
-        background-position: top center;
-        background-size: contain;
-        background-repeat: no-repeat;
-        position: relative;
-
-        &-Elixir {
-          background-color: vars.$color-Elixir-D;
-          background-image: url(../../assets/images/Wine-BottleElixir.png), 
-                            radial-gradient(circle, vars.$color-Elixir-L, vars.$color-Elixir-D);
-        }
-
-        &-Godefroy {
-          background-color: vars.$color-Godefroy-D;
-          background-position: top center;
-          background-image: url(../../assets/images/Wine-BottleGodefroy.png), 
-                            radial-gradient(circle, vars.$color-Godefroy-D, vars.$color-Godefroy-L);
-        }
-
-        &-Brouilly {
-          background-color: vars.$color-Brouilly-D;
-          background-position: top center;
-          background-image: url(../../assets/images/Wine-BottleBrouilly.png), 
-                            radial-gradient(circle, vars.$color-Brouilly-D, vars.$color-Brouilly-L);
-        }
-
-        &-CDB {
-          background-color: vars.$color-CDB-D;
-          background-position: top center;
-          background-image: url(../../assets/images/Wine-BottleCDB.png), 
-                            radial-gradient(circle, vars.$color-CDB-L, vars.$color-CDB-D);
-        }
-
-        &-Passion {
-          background-color: vars.$color-Passion-D;
-          background-position: top center;
-          background-image: url(../../assets/images/Wine-BottlePassion.png), 
-                            radial-gradient(circle, vars.$color-Passion-L, vars.$color-Passion-D);
-        }
-
-        &-SansArtifice {
-          background-color: vars.$color-SansArtifice-D;
-          background-position: top center;
-          background-image: url(../../assets/images/Wine-BottleSansArtifice.png), 
-                            radial-gradient(circle, vars.$color-SansArtifice-L, vars.$color-SansArtifice-D);
-        }
-
-        &-BlancDeGamay {
-          background-color: vars.$color-BlancDeGamay-D;
-          background-position: top center;
-          background-image: url(../../assets/images/Wine-BottleBlancDeGamay.png),
-                            radial-gradient(circle at 50% 32%, rgba(vars.$color-BlancDeGamay-L, .98), rgba(vars.$color-BlancDeGamay-D, .92) 62%, #32445d 100%);
-        }
-      
-      }
-
-      &-name {
-        position: absolute;
-        left: 50%;
-        bottom: 3rem;
-        transform: translateX(-50%);
-        z-index: 2;
-        background-position: center center;
-        background-size: contain;
-        background-repeat: no-repeat;
-
-        &-textual {
-          width: min(82vw, 30rem);
-          min-height: 4.5rem;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          text-align: center;
-
-          span {
-            display: inline-block;
-            padding: .75rem 1.15rem;
-            border: 1px solid rgba(vars.$color-white, .28);
-            border-radius: .4rem;
-            background: rgba(24, 37, 54, .3);
-            color: vars.$color-white;
-            font-size: clamp(1.5rem, 3vw, 2.4rem);
-            font-weight: 300;
-            line-height: 1.2;
-            text-shadow: 0 0.25rem 1rem rgba(13, 21, 33, .35);
-          }
-        }
-
-        &-custom {
-          width: min(82vw, 30rem);
-          height: 7rem;
-        }
-      }
-
-      &-image {
-        position: absolute;
-        inset: 0;
-        background-position: top center;
-        background-size: contain;
-        background-repeat: no-repeat;
-        pointer-events: none;
-
-        &-custom {
-          z-index: 1;
-        }
-      }
-
+      &:last-child { justify-content: space-between; }
+      &:hover { background-color: vars.$color-black; }
     }
 
-    &--info {
-
-      &-container {
-
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: center;
-        box-sizing: border-box;
-        padding-bottom: 6rem;
-        bottom: 0;
-
-        &-Elixir {
-          border-top: 2px solid vars.$color-Elixir-D;
-          background: linear-gradient(vars.$color-Elixir-L,  vars.$color-Elixir-D);
-          box-shadow: 0 5px 25px rgba(vars.$color-Elixir-D, .8); 
-        }
-
-        &-Godefroy {
-          border-top: 2px solid vars.$color-Godefroy-D;
-          background: linear-gradient(vars.$color-Godefroy-L,  vars.$color-Godefroy-L);
-          box-shadow: 0 5px 25px rgba(vars.$color-black, .8); 
-        }
-
-        &-Brouilly {
-          border-top: 2px solid vars.$color-Brouilly-D;
-          background: linear-gradient(vars.$color-Brouilly-D,  vars.$color-Brouilly-L);
-          box-shadow: 0 5px 25px rgba(vars.$color-black, .8); 
-        }
-
-        &-CDB {
-          border-top: 2px solid vars.$color-CDB-D;
-          background: linear-gradient(vars.$color-CDB-D,  vars.$color-CDB-L);
-          box-shadow: 0 5px 25px rgba(vars.$color-black, .8); 
-        }
-
-        &-Passion {
-          border-top: 2px solid vars.$color-Passion-D;
-          background: linear-gradient(vars.$color-Passion-D,  vars.$color-Passion-L);
-          box-shadow: 0 5px 25px rgba(vars.$color-black, .8); 
-        }
-
-        &-SansArtifice {
-          border-top: 2px solid vars.$color-SansArtifice-D;
-          background: linear-gradient(vars.$color-SansArtifice-D,  vars.$color-SansArtifice-L);
-          box-shadow: 0 5px 25px rgba(vars.$color-black, .8); 
-        }
-
-        &-BlancDeGamay {
-          border-top: 2px solid rgba(vars.$color-BlancDeGamay-A, .92);
-          background: linear-gradient(vars.$color-BlancDeGamay-D, #40536b);
-          box-shadow: 0 5px 25px rgba(31, 44, 63, .72);
-        }
-        
-        //* ----- Color for the LI list EM tabgs  ----------------------------------------
-        em {
-          font-style: normal;
-          font-weight: 500;
-          color: inherit;
-          text-transform: uppercase;
-        }
-
-          em.Elixir {
-            color: vars.$color-hve;
-          }
-
-          em.Godefroy {
-            color: vars.$color-red;
-          }
-
-          em.Brouilly {
-            color: vars.$color-Brouilly-A;
-          }
-
-          em.CDB {
-            color: vars.$color-white;
-          }
-
-          em.Passion {
-            color: vars.$color-Brouilly-D;
-          }
-
-          em.SansArtifice {
-            color: vars.$color-dgrey;
-          }
-
-          em.BlancDeGamay {
-            color: vars.$color-white;
-          }
-
-        p > em, .winespage__pairing > em {
-          line-height: 2rem;
-        }
-
-        p, .winespage__pairing {
-          width: 70vw;
-          margin-bottom: 2rem;
-          font-weight: 400;
-          font-size: 1.2rem;
-          line-height: 1.8rem;
-          letter-spacing: .05rem;
-          text-align: left;
-        }
-
-          p.Elixir, .winespage__pairing.Elixir {
-            color: vars.$color-white;
-          }
-
-          p.Godefroy, .winespage__pairing.Godefroy {
-            color: vars.$color-black;
-          }
-
-          p.Brouilly, .winespage__pairing.Brouilly {
-            color: vars.$color-white;
-          }
-
-          p.CDB, .winespage__pairing.CDB {
-            color: vars.$color-white;
-          }
-
-          p.Passion, .winespage__pairing.Passion {
-            color: vars.$color-black;
-          }
-
-          p.SansArtifice, .winespage__pairing.SansArtifice {
-            color: vars.$color-black;
-          }
-
-          p.BlancDeGamay, .winespage__pairing.BlancDeGamay {
-            color: vars.$color-white;
-          }
-
-      }
-
-      &__association-list {
-        margin-top: 0;
-        padding-left: 1.5rem;
-        list-style-type: circle;
-      }
-
-      &__association-list > li {
-        padding-bottom: .2rem;
-      }
-
-      &__association-list > li::first-letter {
-        text-transform: capitalize; 
-      }
-
-      &-title {
-
-        padding-top: 5rem;
-        background-position: center center;
-        background-size: contain;
-        background-repeat: no-repeat;
-        overflow: hidden;
-        position: relative;
-        z-index: 2;
-
-        &-Elixir {
-          min-width: 380px;
-          height: 180px;
-          background-image: url(../../assets/images/Wine-TitleElixir.png);
-        }
-
-        &-Godefroy {
-          min-width: 580px;
-          height: 180px;
-          background-image: url(../../assets/images/Wine-TitleGodefroy.png);
-        }
-
-        &-Brouilly {
-          min-width: 580px;
-          height: 180px;
-          background-image: url(../../assets/images/Wine-TitleBrouilly.png);
-        }
-
-        &-Passion {
-          min-width: 580px;
-          height: 180px;
-          background-image: url(../../assets/images/Wine-TitlePassion.png);
-        }
-
-        &-SansArtifice {
-          min-width: 580px;
-          height: 180px;
-          background-image: url(../../assets/images/Wine-TitleSansArtifice.png);
-        }
-
-        &-BlancDeGamay {
-          min-width: 580px;
-          height: 180px;
-          background-image: url(../../assets/images/Wine-TitleGammay.png);
-        }
-
-        &-textual {
-          box-sizing: border-box;
-          height: 180px;
-          padding-top: 0;
-          display: flex;
-          align-items: center;
-          color: vars.$color-white;
-          font-size: clamp(1.9rem, 4vw, 3rem);
-          font-weight: 500;
-          text-shadow: 0 0 1rem rgba(vars.$color-black, .5);
-        }
-
-        &-custom {
-          background-position: center center;
-          background-size: contain;
-          background-repeat: no-repeat;
-        }
-
-      }
-
-      &-container > h2 {
-        width: 70vw;
-        margin-top: 3rem;
-        margin-bottom: 0;
-        font-weight: 500;
-        font-size: 1.6rem;
-      }
-
-      //* ----- Colors for the HR3 for the wine Information --------------------------- 
-
-        &-container > h2.Elixir {
-          color: vars.$color-hve;
-        }
-
-        &-container > h2.Godefroy {
-          color: vars.$color-red;
-        }
-
-        &-container > h2.Brouilly {
-          color: vars.$color-Brouilly-A;
-        }
-
-        &-container > h2.CDB {
-          color: vars.$color-white;
-        }
-
-        &-container > h2.Passion {
-          color: vars.$color-Brouilly-D;
-        }
-
-        &-container > h2.SansArtifice {
-          color: vars.$color-dgrey;
-        }
-
-        &-container > h2.BlancDeGamay {
-          color: vars.$color-white;
-        }
-
-      &-container > aside > ul {
-        width: 70vw;
-        font-size: 1.2rem;
-        font-weight: 400;
-
-        li {
-          padding-left: 1rem;
-          line-height: 2.4rem;
-        }
-
-      }
-
-      &-container > aside > ul.Elixir, 
-      &-container > aside > ul.Brouilly, 
-      &-container > aside > ul.CDB,
-      &-container > aside > ul.BlancDeGamay {
-        color: vars.$color-white;
-      }
-
-      //* ----------------------------------------------------------------------
-      //* This is the CSS for the Characteristics of the wine ------------------ 
-      &-container > aside > ul > li > ul > li > span {
-
-        display: inline-block;
-        width: .8rem;
-        height: .8rem;
-        margin-left: .5rem;
-        border-radius: 50%;
-      
-      }
-
-      &-container > aside > ul > li > ul > li > em {
-        font-weight: 300;
-        display: inline-block;
-        min-width: 10vw;
-        text-transform: capitalize;
-      }
-
-      &-container > aside > ul > li > ul > li > span {
-        border: 1px solid transparent;
-      }
-
-        //* ----- Dot Notation for Elixir --------------------------------------------
-        &-container > aside > ul > li > ul > li > em.Elixir {
-          color: vars.$color-white;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.Elixir {
-            background-color: vars.$color-hve;
-            border-color: vars.$color-hve;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.emptyElixir {
-            background-color: transparent;
-            border-color: vars.$color-hve;
-          } 
-
-        //* ----- Dot Notation for Godefroy --------------------------------------------
-        &-container > aside > ul > li > ul > li > em.Godefroy {
-          color: vars.$color-black;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.Godefroy {
-            background-color: vars.$color-red;
-            border-color: vars.$color-red;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.emptyGodefroy {
-            background-color: transparent;
-            border-color: vars.$color-red;
-          } 
-
-        //* ----- Dot Notation for Brouilly --------------------------------------------
-        &-container > aside > ul > li > ul > li > em.Brouilly {
-          color: vars.$color-white;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.Brouilly {
-            background-color: vars.$color-Brouilly-A;
-            border-color: vars.$color-Brouilly-A;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.emptyBrouilly {
-            background-color: transparent;
-            border-color: vars.$color-Brouilly-A;
-          } 
-
-        //* ----- Dot Notation for Cote de Brouilly : CDB --------------------------------------------
-        &-container > aside > ul > li > ul > li > em.CDB {
-          color: vars.$color-white;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.CDB {
-            background-color: vars.$color-white;
-            border-color: vars.$color-white;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.emptyCDB {
-            background-color: transparent;
-            border-color: vars.$color-white;
-          } 
-
-        //* ----- Dot Notation for Passion --------------------------------------------
-        &-container > aside > ul > li > ul > li > em.Passion {
-          color: vars.$color-black;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.Passion {
-            background-color: vars.$color-Brouilly-D;
-            border-color: vars.$color-Brouilly-D;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.emptyPassion {
-            background-color: transparent;
-            border-color: vars.$color-Brouilly-D;
-          } 
-
-        //* ----- Dot Notation for Sans Artifice --------------------------------------------
-        &-container > aside > ul > li > ul > li > em.SansArtifice {
-          color: vars.$color-black;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.SansArtifice {
-            background-color: vars.$color-dgrey;
-            border-color: vars.$color-dgrey;
-          } 
-
-          &-container > aside > ul > li > ul > li > span.emptySansArtifice {
-            background-color: transparent;
-            border-color: vars.$color-dgrey;
-          } 
-
-        //* ----- Dot Notation for Blanc de Gamay --------------------------------------------
-        &-container > aside > ul > li > ul > li > em.BlancDeGamay {
-          color: vars.$color-white;
-        }
-
-          &-container > aside > ul > li > ul > li > span.BlancDeGamay {
-            background-color: vars.$color-white;
-            border-color: vars.$color-white;
-          }
-
-          &-container > aside > ul > li > ul > li > span.emptyBlancDeGamay {
-            background-color: transparent;
-            border-color: vars.$color-white;
-          }
-      
-      &-hve {
-
-        &__container {
-          width: 70%;
-          box-sizing: border-box;
-          padding-left: 1.5rem;
-        }
-
-        height: 110px;
-        margin-top: 3rem;
-        padding-left: 130px;
-        display: flex;
-        justify-content: flex-start;
-        align-items: center;
-        background-position: center left;
-        background-size: contain;
-        background-repeat: no-repeat;
-        color: vars.$color-hve;
-        text-align: left;
-        font-size: 1.6rem;
-        font-weight: 300;
-
-        &-Elixir{
-          background-image: url(../../assets/images/HVE.png);
-          color: vars.$color-hve;
-        }
-
-        &-Godefroy{
-          background-image: url(../../assets/images/HVE-R.png);
-          color: vars.$color-red;
-        }
-
-        &-Brouilly{
-          background-image: url(../../assets/images/HVE-Y.png);
-          color: vars.$color-Brouilly-A;
-        }
-
-        &-CDB{
-          background-image: url(../../assets/images/HVE-DB.png);
-          color: vars.$color-white;
-        }
-
-        &-Passion{
-          background-image: url(../../assets/images/HVE-P.png);
-          color: vars.$color-Brouilly-D;
-        }
-
-        &-SansArtifice{
-          background-image: url(../../assets/images/HVE-DG.png);
-          color: vars.$color-dgrey;
-        }
-
-        &-BlancDeGamay{
-          background-image: url(../../assets/images/HVE-B.png);
-          color: vars.$color-white;
-        }
-      
-      }
-
+    svg { flex: none; width: 1.2rem; }
+  }
+
+  &__sheet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.2rem 4rem;
+    padding: 4.4rem 3.5rem 4.8rem var(--page-left);
+    line-height: 1.6;
+
+    h2 {
+      margin: 0 0 .8rem;
+      color: var(--accent);
+      font-size: 1.45rem;
+      font-weight: 500;
+      line-height: 1.2;
     }
 
+    p, ul, dl, dd { margin: 0; }
+
+    ul { padding-left: 1.2rem; list-style: disc; }
+
+    dl > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 1.1rem;
+      padding: .5rem 0;
+      border-top: 1px solid color-mix(in srgb, var(--text) 30%, transparent);
+    }
+
+    dd { text-align: right; }
+  }
+
+  &__dot {
+    display: inline-block;
+    width: .7rem;
+    height: .7rem;
+    margin-left: .45rem;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+
+    &--on { background-color: var(--accent); }
+  }
+
+  &__hve {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 1.4rem;
+    color: var(--accent);
+    font-size: 1.1rem;
+    line-height: 1.3;
+
+    &::before {
+      content: "";
+      width: 4.6rem;
+      height: 4.6rem;
+      background-color: currentColor;
+      mask: url(../../assets/images/HVE.png) center / contain no-repeat;
+    }
+
+    br { display: none; }
+  }
+
+  &__others {
+    position: relative;
+    padding: 2.4rem 1rem 0 var(--navbar-side);
+    overflow: hidden;
+    background: linear-gradient(var(--light), var(--dark));
+    color: var(--text);
+    transition: --light .5s, --dark .5s, color .5s;
+
+    h2 {
+      margin: 0 0 0 calc(var(--page-left) - var(--navbar-side));
+      font-size: 1.8rem;
+      font-weight: 300;
+    }
+
+    ul {
+      position: relative;
+      display: flex;
+      height: 22rem;
+      margin: 0;
+    }
+
+    li { flex: 1; min-width: 0; }
+
+    a {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 1.6rem;
+      box-sizing: border-box;
+      color: inherit;
+      font-size: 1.05rem;
+      font-weight: 500;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    a:focus-visible { outline-offset: -6px; box-shadow: none !important; }
+
+    a span { position: relative; }
+
+    // wider than its column: the photo is mostly empty around the bottle
+    img {
+      position: absolute;
+      top: -1rem;
+      left: 50%;
+      width: 40rem;
+      height: calc(100% - .4rem);
+      object-fit: contain;
+      transform: translateX(-50%);
+      transform-origin: 50% 86%;
+      transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+      pointer-events: none;
+    }
+
+    a:hover img, a:focus-visible img { transform: translateX(-50%) scale(1.08); }
+  }
+
+  @media only screen and (max-width: 1366px) {
+    h1 { font-size: 3.4rem; }
+
+    &__logo { width: 130px; height: 130px; }
+
+    &__intro { font-size: 1rem; }
+
+    &__arrows a { width: 9.5rem; padding: 0 .8rem; font-size: .85rem; }
+
+    &__sheet { gap: 2.6rem; padding-right: 2rem; }
+  }
+
+  // Phones held sideways
+  @media only screen and (max-height: 450px) {
+    h1 { font-size: 2rem; }
+
+    &__top { min-height: 100vh; }
+
+    &__logo { width: 80px; height: 80px; margin: .5rem; }
+
+    &__intro { top: 56%; gap: .5rem; font-size: .85rem; line-height: 1.35; }
+
+    &__arrows { top: 60%; right: .5rem; }
+
+    &__arrows a { min-height: 3.4rem; }
+  }
+
+  @media #{vars.$bottom-navbar} {
+    h1 { font-size: 2.8rem; }
+
+    &__logo { width: 104px; height: 104px; margin: .6rem; }
+
+    &__top {
+      height: calc(100svh - var(--navbar-bottom));
+      min-height: 26rem;
+      max-height: 56rem;
+    }
+
+    &__bottle {
+      top: 1rem;
+      left: 50%;
+      height: calc(100% - 9.5rem);
+    }
+
+    &__intro {
+      top: auto;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      transform: none;
+      width: auto;
+      align-items: center;
+      gap: .5rem;
+      text-align: center;
+    }
+
+    // a full-width bar resting on the menu
+    &__intro .cta { align-self: stretch; margin-top: .6rem; }
+
+    &__short { display: none; }
+
+    &__arrows {
+      top: 42%;
+      left: 0;
+      right: 0;
+      flex-direction: row;
+      justify-content: space-between;
+      pointer-events: none;
+
+      a, a:last-child {
+        width: 3.4rem;
+        min-height: 4.6rem;
+        padding: 0;
+        justify-content: center;
+        pointer-events: auto;
+      }
+
+      span { display: none; }
+    }
+
+    &__sheet {
+      gap: 2.4rem;
+      padding: 2.6rem var(--page-left) 3rem;
+    }
+
+    // Flat tiles, all the same size, edge to edge down to the menu
+    &__others {
+      padding: 0;
+      background: none;
+      color: inherit;
+
+      h2 { margin: 0; padding: 0 var(--page-left) 1.2rem; }
+
+      ul {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 13rem;
+        height: auto;
+      }
+
+      a {
+        padding: 0 .2rem .9rem;
+        overflow: hidden;
+        background: linear-gradient(var(--tile), var(--tile-dark));
+        color: var(--tile-text);
+        font-size: .85rem;
+      }
+
+      img { top: -.3rem; height: calc(100% - 1.4rem); }
+    }
+  }
+
+  // The flags are on the right of phones
+  @media only screen and (max-width: 480px) {
+    &__logo { left: 0; right: auto; }
+  }
+
+  @media only screen and (max-width: 700px) {
+    &__sheet { grid-template-columns: minmax(0, 1fr); }
   }
 
 }
 
-.winespage__order {
-  align-self: center;
-  box-sizing: border-box;
-  margin: 0 0 2.5rem;
-  padding: .85rem 1.6rem;
-  border-radius: .4rem;
-  background-color: vars.$color-black;
-  color: vars.$color-white;
-  font-weight: 700;
-  text-decoration: none;
+// Lets the band's gradient fade from one wine's colours to another's
+@property --light { syntax: "<color>"; inherits: true; initial-value: #33302F; }
+@property --dark { syntax: "<color>"; inherits: true; initial-value: #33302F; }
 
-  &:hover { background-color: vars.$color-dgrey; }
+// ----- From one wine to the next: the colours fade while the two wines slide
+// side by side, as one strip. data-wine-move is set by WinePage for the time
+// of the change.
 
-  // in line with the text
-  @media only screen and (min-width: 481px) {
-    align-self: flex-start;
-    margin-left: 15vw;
+html[data-wine-move] {
+  --leave: -100%;
+
+  .navbar { view-transition-name: navbar; }
+
+  &::view-transition-group(*) {
+    animation-duration: .6s;
+    animation-timing-function: cubic-bezier(.3, .7, .2, 1);
   }
+
+  &::view-transition-group(navbar) { z-index: 1; }
+}
+
+html[data-wine-move="previous"] { --leave: 100%; }
+
+html[data-wine-move="next"], html[data-wine-move="previous"] {
+  .winepage__slide { view-transition-name: wine-slide; }
+  .winepage__arrows { view-transition-name: wine-arrows; }
+
+  // same length and curve as the group above, or the two would drift apart
+  &::view-transition-old(wine-slide) { animation: wine-leave .6s cubic-bezier(.3, .7, .2, 1) both; }
+  &::view-transition-new(wine-slide) { animation: wine-enter .6s cubic-bezier(.3, .7, .2, 1) both; }
+}
+
+@keyframes wine-leave {
+  to { transform: translateX(var(--leave)); }
+}
+
+@keyframes wine-enter {
+  from { transform: translateX(calc(var(--leave) * -1)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .winespage__bottles { animation: none !important; }
+  .winepage__others, .winepage__others img { transition: none; }
 }
-
-@keyframes wine-slide-from-right {
-  from {
-    opacity: 0;
-    transform: translateX(4rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes wine-slide-from-left {
-  from {
-    opacity: 0;
-    transform: translateX(-4rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@import './responsive.scss';

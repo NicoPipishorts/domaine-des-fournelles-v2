@@ -61,3 +61,17 @@ $modal-bg-color: RGBA(138, 80, 40, .8);
 
 /* ----- LAYOUT ------ */
 $bottom-navbar: "only screen and (max-width: 480px), only screen and (max-width: 900px) and (orientation: portrait)";
+
+/* ----- TITLES ------ */
+// A page title without the white plate of the h1 in index.scss
+@mixin plain-title($size) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: $size;
+  font-weight: 300;
+  line-height: 1.1;
+  text-align: inherit;
+  mix-blend-mode: normal;
+}

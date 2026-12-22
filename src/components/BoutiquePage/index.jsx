@@ -1,15 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 import NavBar from '../NavBar';
 import PageLogo from '../App/PageLogo';
+import useWines, { wineColors } from '../WinesPage/useWines';
 import './styles.scss';
 
 import logo from '../../assets/images/PageLogo-B.png';
+import IconBoutique from '../../assets/icons/boutique-w.png';
 import { contactPageDefault } from '../../content/site';
-import { localBottleImagesByBottle } from '../../content/wines/assets';
-import { wines as fallbackWines } from '../../content/wines';
 import { fetchSiteContent } from '../../supabase/site';
-import { fetchPublicWines, hasSupabaseWineReadConfig } from '../../supabase/wines';
 
 const CART_STORAGE_KEY = 'domaine-des-fournelles-boutique-cart';
 const REQUEST_STORAGE_KEY = 'domaine-des-fournelles-boutique-request';
@@ -28,7 +28,6 @@ const emptyRequestForm = {
 
 const content = {
   fr: {
-    eyebrow: 'Boutique',
     title: 'Préparez votre demande de commande',
     intro: "Ajoutez les cuvées souhaitées à votre panier. La demande est ensuite envoyée au domaine, qui vous répondra avec les délais et les frais de livraison selon votre localisation.",
     cartButton: 'Voir le panier',
@@ -62,6 +61,8 @@ const content = {
     backButton: 'Retour',
     continueButton: 'Continuer',
     pricePending: 'Prix communiqué au retour du domaine.',
+    productFallback: 'Visuel produit',
+    openCart: 'Ouvrir le panier',
     fieldFirstName: 'Prénom',
     fieldLastName: 'Nom',
     fieldEmail: 'E-mail',
@@ -71,17 +72,14 @@ const content = {
     fieldCountry: 'Pays',
     fieldNotes: 'Informations complémentaires',
     requestHint: 'Aucun paiement en ligne. Vous recevrez une confirmation manuelle du domaine.',
-    productFallback: 'Visuel produit',
     price: 'Prix',
     addOne: 'Ajouter une bouteille :',
     removeOne: 'Retirer une bouteille :',
     removeAll: 'Supprimer du panier :',
-    openCart: 'Ouvrir le panier',
     closeCart: 'Fermer le panier',
     bottles: ['bouteille', 'bouteilles'],
   },
   en: {
-    eyebrow: 'Shop',
     title: 'Prepare your order request',
     intro: 'Add the wines you want to your cart. The estate will then reply with lead time and shipping costs based on your location.',
     cartButton: 'View cart',
@@ -115,6 +113,8 @@ const content = {
     backButton: 'Back',
     continueButton: 'Continue',
     pricePending: 'Price confirmed by the estate after review.',
+    productFallback: 'Product visual',
+    openCart: 'Open the cart',
     fieldFirstName: 'First name',
     fieldLastName: 'Last name',
     fieldEmail: 'Email',
@@ -124,12 +124,10 @@ const content = {
     fieldCountry: 'Country',
     fieldNotes: 'Additional details',
     requestHint: 'No online payment. The estate will confirm the order manually.',
-    productFallback: 'Product visual',
     price: 'Price',
     addOne: 'Add a bottle:',
     removeOne: 'Remove a bottle:',
     removeAll: 'Remove from cart:',
-    openCart: 'Open the cart',
     closeCart: 'Close the cart',
     bottles: ['bottle', 'bottles'],
   },
@@ -168,17 +166,25 @@ const clipText = (value, maxLength = 140) => {
 
 const getLocalizedWineName = (wine, lang) => wine?.wineName?.[lang] || wine?.wineName?.fr || wine?.bottle || '';
 
-const ProductCard = ({ copy, lang, wine, quantity, onAdd, onDecrease, onIncrease }) => {
+const ProductCard = ({ copy, lang, wine, chosen, onAdd }) => {
+  const [quantity, setQuantity] = useState(1);
   const localizedName = getLocalizedWineName(wine, lang);
   const localizedDescription = wine?.desc?.[lang] || wine?.desc?.fr || '';
-  const productImageUrl = wine?.bottleImageUrl || localBottleImagesByBottle[wine?.bottle] || '';
-  const hasImage = Boolean(productImageUrl);
+
+  const handleAdd = () => {
+    onAdd(quantity);
+    setQuantity(1);
+  };
 
   return (
-    <article className="boutique__card" id={wine.bottle}>
+    <article
+      className={`boutique__card${chosen ? ' boutique__card--chosen' : ''}`}
+      id={wine.bottle}
+      style={wineColors(wine)}
+    >
       <div className="boutique__card-media">
-        {hasImage ? (
-          <img src={productImageUrl} alt="" loading="lazy" />
+        {wine.image ? (
+          <img src={wine.image} alt="" loading="lazy" />
         ) : (
           <div className="boutique__card-placeholder">
             <img src={logo} alt={copy.productFallback} />
@@ -189,7 +195,7 @@ const ProductCard = ({ copy, lang, wine, quantity, onAdd, onDecrease, onIncrease
       <div className="boutique__card-body">
         <div className="boutique__card-copy">
           <p className="boutique__card-appel">{wine.appel}</p>
-          <h2>{localizedName}</h2>
+          <h2><Link to={`/vins/${wine.slug}`}>{localizedName}</Link></h2>
           <p className="boutique__card-description">{clipText(localizedDescription)}</p>
         </div>
 
@@ -204,24 +210,27 @@ const ProductCard = ({ copy, lang, wine, quantity, onAdd, onDecrease, onIncrease
               <strong>{wine.price}</strong>
             </div>
           ) : null}
+          <div className="boutique__quantity-control boutique__quantity-control--compact">
+            <button
+              type="button"
+              aria-label={`${copy.removeOne} ${localizedName}`}
+              aria-disabled={quantity === 1}
+              onClick={() => setQuantity(Math.max(1, quantity - 1))}
+            >
+              -
+            </button>
+            <span aria-live="polite"><span className="visually-hidden">{copy.quantity} </span>{quantity}</span>
+            <button type="button" aria-label={`${copy.addOne} ${localizedName}`} onClick={() => setQuantity(quantity + 1)}>
+              +
+            </button>
+          </div>
         </div>
 
         <div className="boutique__card-actions">
-          {quantity ? (
-            <div className="boutique__quantity-control">
-              <button type="button" onClick={onDecrease} aria-label={`${copy.removeOne} ${localizedName}`}>
-                -
-              </button>
-              <span>{copy.quantity} {quantity}</span>
-              <button type="button" onClick={onIncrease} aria-label={`${copy.addOne} ${localizedName}`}>
-                +
-              </button>
-            </div>
-          ) : (
-            <button type="button" className="boutique__add-button" onClick={onAdd}>
-              {copy.addToCart}<span className="visually-hidden"> : {localizedName}</span>
-            </button>
-          )}
+          <button type="button" className="cta cta--wine" onClick={handleAdd}>
+            <img src={IconBoutique} alt="" />
+            <span>{copy.addToCart}<span className="visually-hidden"> : {localizedName}</span></span>
+          </button>
         </div>
       </div>
     </article>
@@ -280,7 +289,8 @@ const CartItem = ({ copy, item, wine, lang, onDecrease, onIncrease, onRemove }) 
 
 const BoutiquePage = ({ lang = 'fr' }) => {
   const copy = content[lang] || content.fr;
-  const [wines, setWines] = useState(fallbackWines);
+  const { wines } = useWines();
+  const chosenBottle = useLocation().hash.slice(1);
   const [cart, setCart] = useState(() => readLocalStorage(CART_STORAGE_KEY, []));
   const [requestForm, setRequestForm] = useState(() => readLocalStorage(REQUEST_STORAGE_KEY, emptyRequestForm));
   const [cartStep, setCartStep] = useState(() => {
@@ -293,12 +303,13 @@ const BoutiquePage = ({ lang = 'fr' }) => {
   const [recipientEmail, setRecipientEmail] = useState(contactPageDefault.left.email);
   const [notice, setNotice] = useState('');
 
-  // "/boutique#Elixir", from a wine page, opens on that wine
+  // "/boutique#Elixir", from a wine page, opens on that wine, ready for "+"
   useEffect(() => {
-    const bottle = window.location.hash.slice(1);
+    const card = chosenBottle && document.getElementById(chosenBottle);
 
-    if (bottle) {
-      document.getElementById(bottle)?.scrollIntoView({ block: 'center' });
+    if (card) {
+      card.scrollIntoView({ block: 'center' });
+      card.querySelector('.boutique__quantity-control button:last-child').focus({ preventScroll: true });
     }
   }, []);
 
@@ -313,26 +324,6 @@ const BoutiquePage = ({ lang = 'fr' }) => {
   useEffect(() => {
     persistLocalStorage(CART_STEP_STORAGE_KEY, cartStep);
   }, [cartStep]);
-
-  useEffect(() => {
-    let ignore = false;
-
-    if (!hasSupabaseWineReadConfig) {
-      return undefined;
-    }
-
-    fetchPublicWines()
-      .then((response) => {
-        if (!ignore && response?.length) {
-          setWines(response);
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
 
   useEffect(() => {
     let ignore = false;
@@ -381,7 +372,7 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     const existingItem = cart.find((item) => item.bottle === bottle);
 
     if (!existingItem && delta > 0) {
-      updateCart([...cart, { bottle, quantity: 1 }]);
+      updateCart([...cart, { bottle, quantity: delta }]);
       return;
     }
 
@@ -393,8 +384,8 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     updateCart(nextCart);
   };
 
-  const handleAddToCart = (bottle) => {
-    changeQuantity(bottle, 1);
+  const handleAddToCart = (bottle, quantity) => {
+    changeQuantity(bottle, quantity);
     setNotice('');
     setCartStep('selection');
     openCart();
@@ -514,22 +505,16 @@ const BoutiquePage = ({ lang = 'fr' }) => {
         </header>
 
         <section className="boutique__catalog">
-          {wines.map((wine) => {
-            const quantity = cart.find((item) => item.bottle === wine.bottle)?.quantity || 0;
-
-            return (
-              <ProductCard
-                key={wine.bottle}
-                copy={copy}
-                lang={lang}
-                wine={wine}
-                quantity={quantity}
-                onAdd={() => handleAddToCart(wine.bottle)}
-                onDecrease={() => changeQuantity(wine.bottle, -1)}
-                onIncrease={() => changeQuantity(wine.bottle, 1)}
-              />
-            );
-          })}
+          {wines.map((wine) => (
+            <ProductCard
+              key={wine.bottle}
+              copy={copy}
+              lang={lang}
+              wine={wine}
+              chosen={wine.bottle === chosenBottle}
+              onAdd={(quantity) => handleAddToCart(wine.bottle, quantity)}
+            />
+          ))}
         </section>
       </main>
 

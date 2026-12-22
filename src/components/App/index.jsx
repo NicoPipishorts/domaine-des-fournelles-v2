@@ -9,6 +9,7 @@ import { useLocation } from 'react-router-dom';
 import HeroPage from '../HeroPage';
 import DomainePage from '../DomainePage';
 import WinesPage from '../WinesPage';
+import WinePage from '../WinesPage/WinePage';
 import ContactPage from '../ContactPage';
 import BoutiquePage from '../BoutiquePage';
 import NotFoundPage from '../NotFoundPage';
@@ -51,9 +52,12 @@ const App = () => {
       return;
     }
 
-    if (!location.hash) {
-      window.scrollTo(0, 0);
+    // "/boutique#Elixir": the page goes to that wine by itself
+    if (location.hash) {
+      return;
     }
+
+    window.scrollTo(0, 0);
 
     const heading = [...document.querySelectorAll('h1')].find((element) => element.offsetParent);
 
@@ -108,6 +112,7 @@ const App = () => {
           />
         } 
       />
+      <Route path='/vins/:slug' element={<WinePage lang={lang} />} />
       <Route
         path='/boutique' 
         element={

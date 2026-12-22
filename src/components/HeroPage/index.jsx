@@ -9,6 +9,8 @@ import HeroLogo from './HeroLogo';
 
 // -- IMPORT ASSETS
 import './styles.scss';
+import IconWine from '../../assets/icons/wine-w.png';
+import IconBoutique from '../../assets/icons/boutique-w.png';
 
 const copy = {
   fr: {
@@ -44,8 +46,8 @@ const HeroPage = ({ lang }) => (
         <h1>{copy[lang].title}</h1>
         <p>{copy[lang].text}</p>
         <div className="container-hero__actions">
-          <Link to="/vins">{copy[lang].wines}</Link>
-          <Link to="/boutique">{copy[lang].order}</Link>
+          <Link className="cta" to="/vins"><img src={IconWine} alt="" /><span>{copy[lang].wines}</span></Link>
+          <Link className="cta cta--dark" to="/boutique"><img src={IconBoutique} alt="" /><span>{copy[lang].order}</span></Link>
         </div>
       </div>
     </main>
