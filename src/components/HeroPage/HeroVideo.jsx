@@ -7,8 +7,9 @@ import Video from '../../assets/videos/HeroVideo-720.mp4';
 const HeroVideo = ({ pauseLabel, playLabel }) => {
 
   const video = useRef(null);
-  // Visitors who ask their system for less motion get the still background
-  const [autoPlay] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Visitors who ask their system for less motion get the still background.
+  // No window: in the page written at build time, which must not start loading it.
+  const [autoPlay] = useState(() => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [isPlaying, setIsPlaying] = useState(autoPlay);
 
   const toggle = () => (video.current.paused ? video.current.play() : video.current.pause());
