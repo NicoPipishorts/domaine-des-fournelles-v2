@@ -1,5 +1,12 @@
 {
   "outputDirectory": "build",
+  "redirects": [
+    {
+      "source": "/visites",
+      "destination": "/visites/trottinette",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|@vite/|@react-refresh|src/|node_modules/|.*\\..*).*)",
