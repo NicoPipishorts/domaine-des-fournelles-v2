@@ -57,6 +57,7 @@ ul {
     &--domaine { --section-color: #{vars.$navbar-btn-domaine}; }
     &--vins { --section-color: #{vars.$navbar-btn-vins}; }
     &--boutique { --section-color: #{vars.$navbar-btn-boutique}; }
+    &--visites { --section-color: #{vars.$navbar-btn-news}; }
     &--contact { --section-color: #{vars.$navbar-btn-contact}; }
 
   }
@@ -73,10 +74,16 @@ ul {
     &__icon { width: 2.8rem; }
   }
 
+  // Low screens: the five sections must fit under the flags
+  @media only screen and (max-height: 780px) {
+    &__button { padding: .55rem .3rem; }
+    &__icon { width: 2.6rem; }
+  }
+
   // Phones held sideways
   @media only screen and (max-height: 450px) {
-    &__button { width: 4.4rem; padding: .35rem .2rem; gap: .15rem; font-size: .75rem; }
-    &__icon { width: 2.1rem; }
+    &__button { width: 4.4rem; padding: .2rem; gap: .1rem; font-size: .75rem; }
+    &__icon { width: 1.8rem; }
   }
 
   @media #{vars.$bottom-navbar} {
@@ -109,6 +116,11 @@ ul {
     }
 
     &__icon { width: 2.2rem; }
+  }
+
+  // Five names side by side on the narrowest phones
+  @media only screen and (max-width: 360px) {
+    &__button { font-size: .75rem; }
   }
 
 }

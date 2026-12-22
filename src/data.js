@@ -7,6 +7,7 @@ export default {
     domaine: { fr: "Domaine", en: "Estate" },
     wines: { fr: "Nos vins", en: "Our wines" },
     store: { fr: "Boutique", en: "Shop" },
+    visits: { fr: "Visites", en: "Visits" },
     contact: { fr: "Contact", en: "Contact" },
   },
   winesPage: {
