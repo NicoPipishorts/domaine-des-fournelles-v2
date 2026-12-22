@@ -1,4 +1,4 @@
-import { SET_LANG, SET_CURRENT_WINE_VIEW } from '../actions/main';
+import { SET_LANG } from '../actions/main';
 
 export const LANG_STORAGE_KEY = 'domaine-des-fournelles-lang';
 
@@ -12,8 +12,6 @@ const readStoredLang = () => {
 
 export const initialState = {
   lang: readStoredLang(),
-  currentWineView: "Elixir",
-  currentWineIndex: 0,
 };
 
 const reducer = (state = initialState, action = {}) => {
@@ -22,13 +20,6 @@ const reducer = (state = initialState, action = {}) => {
       return {
         ...state,
         lang: action.value,
-      };
-
-    case SET_CURRENT_WINE_VIEW:
-      return {
-        ...state,
-        currentWineView: action.value,
-        currentWineIndex: action.index
       };
 
     default:

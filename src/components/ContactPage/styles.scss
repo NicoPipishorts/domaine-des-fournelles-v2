@@ -79,7 +79,6 @@
 
   &__error {
     padding: .8rem 1rem;
-    border-radius: .3rem;
     background-color: vars.$color-white;
     color: vars.$color-black;
     line-height: 1.4;
@@ -139,7 +138,6 @@
       width: 100%;
       padding: .6rem .8rem;
       border: 1px solid rgba(vars.$color-white, .8);
-      border-radius: .3rem;
       background: rgba(vars.$color-black, .15);
       color: vars.$color-white;
       font: inherit;
@@ -164,7 +162,6 @@
     min-height: 2.6rem;
     padding: .6rem 1.6rem;
     border: 0;
-    border-radius: .3rem;
     background: vars.$color-yellow;
     color: vars.$color-black;
     font: inherit;
@@ -192,7 +189,6 @@
 
     > span {
       padding: .8rem 1.4rem;
-      border-radius: .3rem;
       background-color: vars.$color-white;
       color: vars.$color-black;
       font-weight: 700;

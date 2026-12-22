@@ -21,9 +21,22 @@ html, body {
 // Height of the menu bar at the bottom of phones and upright tablets
 :root {
   --navbar-bottom: 0px;
+  // Where the text starts, clear of the menu column
+  --page-left: 9.4rem;
+  // Width taken by the menu column
+  --navbar-side: 7rem;
+
+  @media only screen and (max-width: 1366px) {
+    --page-left: 7rem;
+    --navbar-side: 5rem;
+  }
+
+  @media only screen and (max-height: 450px) { --navbar-side: 4.4rem; }
 
   @media #{vars.$bottom-navbar} {
     --navbar-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+    --page-left: 1.4rem;
+    --navbar-side: 0px;
   }
 }
 
@@ -58,6 +71,59 @@ body:has(.navbar) {
   outline: 3px solid vars.$color-white !important;
   outline-offset: 2px;
   box-shadow: 0 0 0 6px vars.$color-black !important;
+}
+
+// Main buttons, built like the menu: square, a dark tile with the section's
+// icon, then the label
+.cta {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 3.4rem;
+  background-color: vars.$color-yellow;
+  color: vars.$color-black;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color .3s, color .3s;
+
+  img {
+    box-sizing: border-box;
+    width: 3.4rem;
+    padding: .45rem;
+    object-fit: contain;
+    background-color: vars.$color-black;
+  }
+
+  span {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 1.4rem;
+    border-right: 4px solid vars.$color-yellow;
+  }
+
+  // For one wine: the tile in its colour (see wineColors). The colour is behind
+  // the icon, not on it, so that the filter only changes the icon.
+  &--wine {
+    background-image: linear-gradient(var(--light), var(--light));
+    background-size: var(--tile-width, 3.4rem) 100%;
+    background-repeat: no-repeat;
+    box-shadow: inset 0 0 0 2px vars.$color-yellow;
+
+    img { background: none; filter: var(--icon-filter); }
+  }
+
+  &--dark, &:hover {
+    background-color: rgba(vars.$color-black, .78);
+    color: vars.$color-white;
+  }
+
+  &--dark:hover {
+    background-color: vars.$color-yellow;
+    color: vars.$color-black;
+  }
 }
 
 h1[tabindex="-1"]:focus {

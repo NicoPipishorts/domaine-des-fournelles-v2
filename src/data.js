@@ -10,6 +10,12 @@ export default {
     contact: { fr: "Contact", en: "Contact" },
   },
   winesPage: {
+    intro: { fr: "Sept cuvées de Gamay, vinifiées à Saint-Lager.", en: "Seven Gamay wines, made in Saint-Lager." },
+    others: { fr: "Les autres cuvées", en: "Our other wines" },
+    bottleAlt: {
+      fr: (name) => `Bouteille de ${name} du Domaine des Fournelles`,
+      en: (name) => `Bottle of ${name} by Domaine des Fournelles`,
+    },
     order: { fr: "Commander cette cuvée", en: "Order this wine" },
     previous: { fr: "Vin précédent", en: "Previous wine" },
     next: { fr: "Vin suivant", en: "Next wine" },
