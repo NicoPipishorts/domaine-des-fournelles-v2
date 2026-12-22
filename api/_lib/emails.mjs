@@ -214,6 +214,39 @@ export function buildConfirmationRequestEmail({ order, confirmUrl }) {
   };
 }
 
+// What the link in that email opens, with the look of the emails
+const confirmPageCopy = {
+  fr: {
+    confirmed: ['Merci, votre demande est confirmée', 'Le domaine l’a reçue et vous répond avec la disponibilité, les frais de livraison et un devis. Un récapitulatif vous attend dans votre boîte mail.'],
+    already_confirmed: ['Demande déjà confirmée', 'Le domaine a bien votre demande et vous répond par e-mail. Vous n’avez rien d’autre à faire.'],
+    expired: ['Ce lien n’est plus valable', 'Il était valable 7 jours. Vous pouvez refaire votre demande depuis la boutique.'],
+    not_found: ['Ce lien n’est pas valable', 'Vérifiez qu’il est complet, ou refaites votre demande depuis la boutique.'],
+    error: ['Votre demande n’est pas encore partie', 'Un problème est survenu de notre côté. Rouvrez le lien de l’e-mail dans quelques minutes, ou appelez-nous : nos numéros sont ci-dessous.'],
+    button: 'Retour à la boutique',
+  },
+  en: {
+    confirmed: ['Thank you, your request is confirmed', 'The estate has received it and will reply with availability, shipping costs and a quote. A summary is waiting in your inbox.'],
+    already_confirmed: ['Request already confirmed', 'The estate has your request and will reply by email. There is nothing else to do.'],
+    expired: ['This link has expired', 'It was valid for 7 days. You can make your request again from the shop.'],
+    not_found: ['This link is not valid', 'Check that it is complete, or make your request again from the shop.'],
+    error: ['Your request has not been sent yet', 'Something went wrong on our side. Open the link in the email again in a few minutes, or call us: our numbers are below.'],
+    button: 'Back to the shop',
+  },
+};
+
+export function buildConfirmPage({ status, lang: requestedLang }) {
+  const lang = pickLang(requestedLang);
+  const [title, text] = confirmPageCopy[lang][status];
+
+  return layout({
+    lang,
+    title,
+    preview: '',
+    body: `${paragraph(text)}${button(confirmPageCopy[lang].button, '/boutique')}`,
+    reason: '',
+  });
+}
+
 export function buildCustomerReceiptEmail({ order }) {
   const lang = pickLang(order.lang);
   const copy = orderCopy[lang];
