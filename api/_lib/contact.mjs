@@ -1,3 +1,5 @@
+import { contactMessageHtml } from './emails.mjs';
+
 const line = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 // Returns { error } or { email } (what to send to the estate).
@@ -14,8 +16,9 @@ export function buildContactEmail(payload) {
   return {
     email: {
       replyTo: email,
-      subject: `Message du site : ${name}`,
+      subject: `[Site Internet][Contact] ${name}`,
       text: [`Nom : ${name}`, `E-mail : ${email}`, `Téléphone : ${tel || '-'}`, '', message].join('\n'),
+      html: contactMessageHtml({ name, email, tel, message }),
     },
   };
 }

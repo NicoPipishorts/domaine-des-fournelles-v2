@@ -1,14 +1,11 @@
 import { env } from './_lib/env.mjs';
 import { buildContactEmail } from './_lib/contact.mjs';
+import { buildContactReplyEmail, sendEmail } from './_lib/emails.mjs';
 import { fetchSiteContent } from './_lib/site.mjs';
 import { contactPageDefault } from '../src/content/site.js';
 
-// The address the estate set in the admin, unless ORDER_NOTIFY_EMAIL overrides it.
+// The address the estate set in the admin, the one shown on the site
 const getEstateEmail = async () => {
-  if (env.orderNotifyEmail) {
-    return env.orderNotifyEmail;
-  }
-
   const content = await fetchSiteContent().catch(() => null);
   return content?.contact_page?.left?.email || contactPageDefault.left.email;
 };
@@ -34,26 +31,21 @@ export async function POST(request) {
     return json({ error: 'Email is not configured.' }, 503);
   }
 
-  // ponytail: no rate limit, only the honeypot. Add Turnstile if spam shows up.
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.resendApiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: env.orderFromEmail,
-      to: [await getEstateEmail()],
-      reply_to: email.replyTo,
-      subject: email.subject,
-      text: email.text,
-    }),
-  }).catch((cause) => ({ ok: false, status: 0, text: async () => String(cause) }));
+  const estateEmail = await getEstateEmail();
 
-  if (!response.ok) {
-    console.error('Contact form: Resend refused the message.', response.status, await response.text());
+  // ponytail: no rate limit, only the honeypot. Add Turnstile if spam shows up.
+  try {
+    // ORDER_NOTIFY_EMAIL sends the messages elsewhere, for tests. Visitors never
+    // see it: they reply to the estate.
+    await sendEmail({ ...email, to: env.orderNotifyEmail || estateEmail });
+  } catch (cause) {
+    console.error('Contact form:', cause);
     return json({ error: 'The message could not be sent.' }, 502);
   }
+
+  // The estate has the message: a failed acknowledgement is not the visitor's problem
+  await sendEmail({ ...buildContactReplyEmail(payload.lang), to: email.replyTo, replyTo: estateEmail })
+    .catch((cause) => console.error('Contact form, acknowledgement:', cause));
 
   return json({ ok: true });
 }

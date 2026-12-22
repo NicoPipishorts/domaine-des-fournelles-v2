@@ -85,7 +85,7 @@ const ContactPage = ({ lang }) => {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, lang }),
       });
       // A page served in place of the function would also answer 200
       const result = response.ok ? await response.json() : null;
