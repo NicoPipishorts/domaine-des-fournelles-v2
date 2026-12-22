@@ -15,6 +15,7 @@ import ContactPage from '../ContactPage';
 import BoutiquePage from '../BoutiquePage';
 import NotFoundPage from '../NotFoundPage';
 import { LANG_STORAGE_KEY } from '../../reducers/main';
+import { titles } from '../../content/pages';
 
 const AdminPage = lazy(() => import('../AdminPage'));
 
@@ -67,17 +68,6 @@ const App = () => {
       heading.focus({ preventScroll: true });
     }
   }, [location.pathname]);
-
-  const titles = {
-    hero: { fr: "Domaine des Fournelles, vins de Brouilly et Côte de Brouilly", en: "Domaine des Fournelles, Brouilly and Côte de Brouilly wines" },
-    domaine: { fr: "Le Domaine | Domaine des Fournelles", en: "The Estate | Domaine des Fournelles" },
-    vins: { fr: "Nos vins | Domaine des Fournelles", en: "Our wines | Domaine des Fournelles" },
-    boutique: { fr: "Boutique | Domaine des Fournelles", en: "Shop | Domaine des Fournelles" },
-    "visites/trottinette": { fr: "Balade en trottinette dans les vignes du Beaujolais | Domaine des Fournelles", en: "Electric scooter ride through the Beaujolais vineyards | Domaine des Fournelles" },
-    contact: { fr: "Contact | Domaine des Fournelles", en: "Contact | Domaine des Fournelles" },
-    admin: { fr: "Domaine des Fournelles CMS", en: "Domaine des Fournelles CMS" },
-    notFound: { fr: "Page introuvable | Domaine des Fournelles", en: "Page not found | Domaine des Fournelles" },
-  };
 
   const title = (titles[pageLoc.replace(/\/$/, '')] || titles.notFound)[lang];
 
