@@ -58,11 +58,12 @@
 
   &__credit {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: .5rem;
     font-size: .8rem;
 
-    a { opacity: .6; transition: opacity .2s; }
+    a { display: flex; align-items: center; gap: .4rem; opacity: .8; transition: opacity .2s; }
     a:hover { opacity: 1; }
   }
 
@@ -202,6 +203,8 @@
 }
 
 @import './responsive.scss';
+.pisar-logo { width: 1.8rem; height: auto; }
+
 // Oxid Studio logo — keyframes copied from oxidstudio.fr
 .oxid-logo {
   display: block;

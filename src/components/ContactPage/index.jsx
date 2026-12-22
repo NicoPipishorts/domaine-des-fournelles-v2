@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import NavBar from '../NavBar';
 import PageLogo from '../App/PageLogo';
 import OxidLogo from './OxidLogo';
+import PisarLogo from './PisarLogo';
 
 // -- IMPORT ASSETS
 import './styles.scss';
@@ -140,7 +141,9 @@ const ContactPage = ({ lang }) => {
 
           <p className="contactpage__credit">
             {lang === 'fr' ? 'Site réalisé par' : 'Website by'}{' '}
-            <a href="https://oxidstudio.fr" target="_blank" rel="noopener"><OxidLogo /></a>
+            <a href="https://oxidstudio.fr" target="_blank" rel="noopener"><OxidLogo /></a>{' '}
+            {lang === 'fr' ? 'et' : 'and'}{' '}
+            <a href="https://www.nicolaspisar.com" target="_blank" rel="noopener"><PisarLogo />nicolaspisar.com</a>
           </p>
 
         </section>
