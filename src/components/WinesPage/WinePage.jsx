@@ -7,6 +7,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 // --  IMPORT COMPONENTS
 import NavBar from '../NavBar';
 import PageLogo from '../App/PageLogo';
+import { CartIcon } from '../BoutiquePage';
 import NotFoundPage from '../NotFoundPage';
 import useWines, { wineColors } from './useWines';
 
@@ -40,6 +41,7 @@ const WinePage = ({ lang }) => {
   useEffect(() => {
     [previous, next].forEach((neighbour) => {
       new Image().src = neighbour.image;
+      new Image().src = neighbour.logo;
     });
   }, [previous.image, next.image]);
 
@@ -120,6 +122,13 @@ const WinePage = ({ lang }) => {
     }
   };
 
+  const showSheet = (event) => {
+    event.preventDefault();
+    document.getElementById('fiche').scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  };
+
   const facts = [
     [labels.info.appell, wine.appel],
     [labels.info.region, wine.region],
@@ -154,15 +163,20 @@ const WinePage = ({ lang }) => {
             <img className="winepage__bottle" src={wine.image} alt={labels.bottleAlt[lang](name)} />
 
             <div className="winepage__intro">
-              <h1>{name}</h1>
+              <h1>{wine.logo ? <img className="winepage__name" src={wine.logo} alt={name} /> : name}</h1>
               <p>{wine.tagline[lang]}</p>
               {wine.intro[lang] ? <p className="winepage__short">{wine.intro[lang]}</p> : null}
               <Link className="cta cta--wine" to={`/boutique#${wine.bottle}`}>
                 <img src={IconBoutique} alt="" />
+                <CartIcon />
                 <span>{labels.order[lang]}</span>
               </Link>
             </div>
           </div>
+
+          <a className="winepage__more" href="#fiche" aria-label={labels.more[lang]} onClick={showSheet}>
+            <Chevron d="M3 7l8 8 8-8" />
+          </a>
 
           <nav className="winepage__arrows" aria-label={labels.others[lang]}>
             <Link {...linkTo(previous, 'previous')} aria-label={`${labels.previous[lang]} : ${previous.wineName[lang]}`}>
@@ -176,7 +190,7 @@ const WinePage = ({ lang }) => {
           </nav>
         </section>
 
-        <div className="winepage__sheet">
+        <div className="winepage__sheet" id="fiche">
           <section>
             <h2>{labels.comment[lang]}</h2>
             <p>{wine.desc[lang]}</p>

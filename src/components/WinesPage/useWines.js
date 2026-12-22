@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react';
 import published from 'virtual:published';
 
 import { wines as fallbackWines } from '../../content/wines';
-import { localBottleImagesByBottle } from '../../content/wines/assets';
+import { localBottleImagesByBottle, localLogosByBottle } from '../../content/wines/assets';
 import { wineForPage } from '../../content/wines/pages';
 import { fetchPublicWines, hasSupabaseWineReadConfig, normalizeSupabaseWine } from '../../supabase/wines';
 
 const prepare = (wines) => wines.map((wine) => ({
   ...wineForPage(wine),
   image: wine.bottleImageUrl || localBottleImagesByBottle[wine.bottle],
+  logo: wine.titleImageUrl || localLogosByBottle[wine.bottle],
 }));
 
 const firstWines = prepare(published.wines.length ? published.wines.map(normalizeSupabaseWine) : fallbackWines);

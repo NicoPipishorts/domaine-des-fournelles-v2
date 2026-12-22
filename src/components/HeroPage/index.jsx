@@ -32,7 +32,8 @@ const HeroPage = ({ lang }) => (
 
       <div className="container-hero__content">
         <HeroLogo enter={copy[lang].enter} label={copy[lang].label} />
-        <h1>{copy[lang].title}</h1>
+        {/* For search engines and screen readers */}
+        <h1 className="visually-hidden">{copy[lang].title}</h1>
       </div>
     </main>
   </>

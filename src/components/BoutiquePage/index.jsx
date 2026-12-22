@@ -237,7 +237,7 @@ const ProductCard = ({ copy, lang, wine, chosen, onAdd }) => {
   );
 };
 
-const CartIcon = () => (
+export const CartIcon = () => (
   <svg
     className="boutique__cart-icon"
     width="22"
