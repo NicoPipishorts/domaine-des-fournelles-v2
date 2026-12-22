@@ -10,6 +10,7 @@ import Data from '../../data';
 import IconDomaine from '../../assets/icons/domaine-w.png';
 import IconWine from '../../assets/icons/wine-w.png';
 import IconBoutique from '../../assets/icons/boutique-w.png';
+import IconVisits from '../../assets/icons/visits-w.svg';
 import IconContact from '../../assets/icons/contact-w.png';
 
 const NavBar = ({ lang }) => (
@@ -18,6 +19,7 @@ const NavBar = ({ lang }) => (
       <NavbarButton title={Data.navBar.domaine[lang]} section="domaine" icon={IconDomaine} />
       <NavbarButton title={Data.navBar.wines[lang]} section="vins" icon={IconWine} />
       <NavbarButton title={Data.navBar.store[lang]} section="boutique" icon={IconBoutique} />
+      <NavbarButton title={Data.navBar.visits[lang]} section="visites" icon={IconVisits} />
       <NavbarButton title={Data.navBar.contact[lang]} section="contact" icon={IconContact} />
     </ul>
   </nav>

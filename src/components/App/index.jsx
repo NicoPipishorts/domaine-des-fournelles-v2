@@ -1,6 +1,6 @@
 // -- IMPORT NPM
 import React, { Suspense, lazy, useEffect, useRef } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {Helmet} from "react-helmet";
 import { useLocation } from 'react-router-dom';
@@ -10,6 +10,7 @@ import HeroPage from '../HeroPage';
 import DomainePage from '../DomainePage';
 import WinesPage from '../WinesPage';
 import WinePage from '../WinesPage/WinePage';
+import VisitsPage from '../VisitsPage';
 import ContactPage from '../ContactPage';
 import BoutiquePage from '../BoutiquePage';
 import NotFoundPage from '../NotFoundPage';
@@ -72,6 +73,7 @@ const App = () => {
     domaine: { fr: "Le Domaine | Domaine des Fournelles", en: "The Estate | Domaine des Fournelles" },
     vins: { fr: "Nos vins | Domaine des Fournelles", en: "Our wines | Domaine des Fournelles" },
     boutique: { fr: "Boutique | Domaine des Fournelles", en: "Shop | Domaine des Fournelles" },
+    "visites/trottinette": { fr: "Balade en trottinette dans les vignes du Beaujolais | Domaine des Fournelles", en: "Electric scooter ride through the Beaujolais vineyards | Domaine des Fournelles" },
     contact: { fr: "Contact | Domaine des Fournelles", en: "Contact | Domaine des Fournelles" },
     admin: { fr: "Domaine des Fournelles CMS", en: "Domaine des Fournelles CMS" },
     notFound: { fr: "Page introuvable | Domaine des Fournelles", en: "Page not found | Domaine des Fournelles" },
@@ -113,6 +115,9 @@ const App = () => {
         } 
       />
       <Route path='/vins/:slug' element={<WinePage lang={lang} />} />
+      {/* ponytail: one visit so far, make /visites an overview when there is a second one */}
+      <Route path='/visites' element={<Navigate to="/visites/trottinette" replace />} />
+      <Route path='/visites/trottinette' element={<VisitsPage lang={lang} />} />
       <Route
         path='/boutique' 
         element={
