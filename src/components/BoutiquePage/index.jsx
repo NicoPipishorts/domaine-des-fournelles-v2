@@ -39,11 +39,11 @@ const content = {
     step1Title: 'Vérifiez votre sélection',
     step1Intro: 'Ajustez les quantités avant de passer à la demande.',
     step2Title: 'Comment la demande est traitée',
-    step2Intro: 'Aucun paiement en ligne. Le domaine valide ensuite la disponibilité, calcule les frais de livraison et vous répond directement avec un devis.',
+    step2Intro: 'Aucun paiement en ligne. Vous confirmez votre demande par e-mail, puis le domaine vous répond directement avec un devis.',
     step2Bullet1: 'Vous envoyez une demande de commande, pas un paiement.',
-    step2Bullet2: 'Le domaine confirme les quantités disponibles.',
-    step2Bullet3: 'Vous recevez rapidement une réponse avec devis et délai.',
-    step2Bullet4: 'Une copie de votre demande peut aussi vous être envoyée.',
+    step2Bullet2: 'Vous recevez un e-mail avec un bouton pour la confirmer.',
+    step2Bullet3: 'Une fois confirmée, elle part au domaine et vous en recevez une copie.',
+    step2Bullet4: 'Le domaine vous répond avec la disponibilité, les frais de livraison et un devis.',
     emptyCart: "Aucune bouteille sélectionnée pour l'instant.",
     clearCart: 'Vider le panier',
     requestTitle: 'Coordonnées pour la demande',
@@ -53,11 +53,18 @@ const content = {
     quantity: 'Qté',
     bottleSize: 'Format',
     noPrice: 'Tarif sur demande',
-    requestButton: 'Ouvrir l’e-mail de demande',
-    copyButton: 'Copier le récapitulatif',
-    copySuccess: 'Le récapitulatif a été copié.',
-    mailNotice: 'Votre client e-mail va s’ouvrir avec la demande préremplie.',
-    mailMissing: "Adresse e-mail du domaine indisponible pour l'instant.",
+    requestButton: 'Envoyer ma demande',
+    sending: 'Envoi en cours…',
+    sentTitle: 'Plus qu’une étape : confirmez par e-mail',
+    sentBefore: 'Nous venons d’écrire à ',
+    sentAfter: '. Ouvrez cet e-mail et appuyez sur « Confirmer ma demande » : le domaine ne la reçoit qu’après.',
+    sentHint: 'Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, ou corrigez votre adresse e-mail.',
+    changeEmail: 'Corriger l’e-mail',
+    done: 'Terminer',
+    errorBefore: "Votre demande n'a pas pu être envoyée. ",
+    errorMail: 'Envoyez-la depuis votre messagerie',
+    errorMiddle: ', ou ',
+    errorCall: 'appelez-nous',
     backButton: 'Retour',
     continueButton: 'Continuer',
     pricePending: 'Prix communiqué au retour du domaine.',
@@ -71,7 +78,7 @@ const content = {
     fieldPostalCode: 'Code postal',
     fieldCountry: 'Pays',
     fieldNotes: 'Informations complémentaires',
-    requestHint: 'Aucun paiement en ligne. Vous recevrez une confirmation manuelle du domaine.',
+    requestHint: 'Aucun paiement en ligne. Vous recevrez un e-mail pour confirmer votre demande.',
     price: 'Prix',
     addOne: 'Ajouter une bouteille :',
     removeOne: 'Retirer une bouteille :',
@@ -91,11 +98,11 @@ const content = {
     step1Title: 'Review your selection',
     step1Intro: 'Adjust quantities before moving to the request.',
     step2Title: 'How the request works',
-    step2Intro: 'No online payment. The estate then confirms availability, calculates shipping costs and replies directly with a quote.',
+    step2Intro: 'No online payment. You confirm your request by email, then the estate replies directly with a quote.',
     step2Bullet1: 'You send an order request, not a payment.',
-    step2Bullet2: 'The estate confirms available quantities.',
-    step2Bullet3: 'You receive a reply with quote and lead time.',
-    step2Bullet4: 'A copy of your request can also be sent to you.',
+    step2Bullet2: 'You receive an email with a button to confirm it.',
+    step2Bullet3: 'Once confirmed, it goes to the estate and you receive a copy.',
+    step2Bullet4: 'The estate replies with availability, shipping costs and a quote.',
     emptyCart: 'No bottles selected yet.',
     clearCart: 'Clear cart',
     requestTitle: 'Contact details for the request',
@@ -105,11 +112,18 @@ const content = {
     quantity: 'Qty',
     bottleSize: 'Format',
     noPrice: 'Price on request',
-    requestButton: 'Open request email',
-    copyButton: 'Copy summary',
-    copySuccess: 'Summary copied to clipboard.',
-    mailNotice: 'Your email client will open with the request prefilled.',
-    mailMissing: 'Estate email address is currently unavailable.',
+    requestButton: 'Send my request',
+    sending: 'Sending…',
+    sentTitle: 'One more step: confirm by email',
+    sentBefore: 'We have just written to ',
+    sentAfter: '. Open that email and press “Confirm my request”: the estate only receives it after that.',
+    sentHint: 'Nothing after a few minutes? Check your spam folder, or correct your email address.',
+    changeEmail: 'Correct my email',
+    done: 'Done',
+    errorBefore: 'Your request could not be sent. ',
+    errorMail: 'Send it from your own email',
+    errorMiddle: ', or ',
+    errorCall: 'call us',
     backButton: 'Back',
     continueButton: 'Continue',
     pricePending: 'Price confirmed by the estate after review.',
@@ -123,7 +137,7 @@ const content = {
     fieldPostalCode: 'Postal code',
     fieldCountry: 'Country',
     fieldNotes: 'Additional details',
-    requestHint: 'No online payment. The estate will confirm the order manually.',
+    requestHint: 'No online payment. You will receive an email to confirm your request.',
     price: 'Price',
     addOne: 'Add a bottle:',
     removeOne: 'Remove a bottle:',
@@ -301,7 +315,8 @@ const BoutiquePage = ({ lang = 'fr' }) => {
   const openCart = () => cartDialog.current.showModal();
   const closeCart = () => cartDialog.current.close();
   const [recipientEmail, setRecipientEmail] = useState(contactPageDefault.left.email);
-  const [notice, setNotice] = useState('');
+  const [website, setWebsite] = useState('');
+  const [status, setStatus] = useState('idle'); // idle, sending, sent, error
 
   // "/boutique#Elixir", from a wine page, opens on that wine, ready for "+"
   useEffect(() => {
@@ -386,7 +401,7 @@ const BoutiquePage = ({ lang = 'fr' }) => {
 
   const handleAddToCart = (bottle, quantity) => {
     changeQuantity(bottle, quantity);
-    setNotice('');
+    setStatus('idle');
     setCartStep('selection');
     openCart();
   };
@@ -428,33 +443,56 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     ].filter(Boolean).join('\n');
   }, [cartDetailed, copy, lang, requestForm]);
 
-  const handleCopySummary = async () => {
-    if (!navigator?.clipboard) {
-      return;
-    }
+  // When the site cannot send the request, the visitor still can
+  const mailto = `mailto:${recipientEmail}?subject=${encodeURIComponent(
+    `${lang === 'fr' ? 'Demande de commande' : 'Order request'} - ${requestForm.firstName} ${requestForm.lastName}`.trim(),
+  )}&body=${encodeURIComponent(requestSummary)}`;
 
-    await navigator.clipboard.writeText(requestSummary);
-    setNotice(copy.copySuccess);
+  // The step just left takes the button pressed with it: move on to the title
+  const focusTitle = () => requestAnimationFrame(() => {
+    cartDialog.current.scrollTop = 0;
+    cartDialog.current.querySelector('.boutique__request-head h3')?.focus();
+  });
+
+  const handleRequestSubmit = async (event) => {
+    event.preventDefault();
+    setStatus('sending');
+
+    try {
+      const response = await fetch('/api/order/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer: requestForm,
+          items: cartDetailed.map(({ bottle, quantity }) => ({ bottle, quantity })),
+          lang,
+          website,
+        }),
+      });
+      // A page served in place of the function would also answer 200
+      const result = response.ok ? await response.json() : null;
+
+      if (!result?.ok) {
+        throw new Error(`Order request: ${response.status}`);
+      }
+
+      setStatus('sent');
+      focusTitle();
+    } catch (_error) {
+      setStatus('error');
+    }
   };
 
-  const handleRequestSubmit = (event) => {
-    event.preventDefault();
-
-    if (!recipientEmail) {
-      setNotice(copy.mailMissing);
-      return;
+  // The cart is kept until then, in case the address has to be corrected
+  const handleCartClose = () => {
+    if (status === 'sent') {
+      updateCart([]);
+      setCartStep('selection');
     }
 
-    const subject = encodeURIComponent(
-      lang === 'fr'
-        ? `Demande de commande - ${requestForm.firstName} ${requestForm.lastName}`.trim()
-        : `Order request - ${requestForm.firstName} ${requestForm.lastName}`.trim(),
-    );
-
-    const body = encodeURIComponent(requestSummary);
-    const cc = requestForm.email ? `&cc=${encodeURIComponent(requestForm.email)}` : '';
-    window.location.href = `mailto:${recipientEmail}?subject=${subject}${cc}&body=${body}`;
-    setNotice(copy.mailNotice);
+    if (status !== 'sending') {
+      setStatus('idle');
+    }
   };
 
   const steps = [
@@ -465,6 +503,7 @@ const BoutiquePage = ({ lang = 'fr' }) => {
 
   // An emptied cart always goes back to the first step
   const activeStep = cartDetailed.length ? cartStep : 'selection';
+  const isSent = status === 'sent' && activeStep === 'details';
   const currentStepIndex = steps.findIndex((step) => step.id === activeStep);
 
   const goToStep = (nextStep) => {
@@ -477,11 +516,8 @@ const BoutiquePage = ({ lang = 'fr' }) => {
     }
 
     setCartStep(nextStep);
-    // The button just pressed disappears with its step: move on to the title
-    requestAnimationFrame(() => {
-      cartDialog.current.scrollTop = 0;
-      cartDialog.current.querySelector('.boutique__request-head h3')?.focus();
-    });
+    setStatus('idle');
+    focusTitle();
   };
 
   const bottleCount = `${cartCount} ${copy.bottles[cartCount > 1 ? 1 : 0]}`;
@@ -523,6 +559,7 @@ const BoutiquePage = ({ lang = 'fr' }) => {
         className="boutique__cart-panel"
         aria-labelledby="boutique-cart-title"
         onClick={(event) => { if (event.target === event.currentTarget) closeCart(); }}
+        onClose={handleCartClose}
       >
         <div className="boutique__cart-content">
           <div className="boutique__cart-head">
@@ -542,7 +579,7 @@ const BoutiquePage = ({ lang = 'fr' }) => {
                 className={`boutique__step${activeStep === step.id ? ' boutique__step--active' : ''}${index < currentStepIndex ? ' boutique__step--complete' : ''}`}
                 aria-current={activeStep === step.id ? 'step' : undefined}
                 onClick={() => goToStep(step.id)}
-                disabled={!cartDetailed.length && step.id !== 'selection'}
+                disabled={status === 'sending' || (!cartDetailed.length && step.id !== 'selection')}
               >
                 <span>{index + 1}</span>
                 <strong>{step.label}</strong>
@@ -618,7 +655,26 @@ const BoutiquePage = ({ lang = 'fr' }) => {
             </div>
           ) : null}
 
-          {activeStep === 'details' ? (
+          {isSent ? (
+            <div className="boutique__step-panel">
+              <div className="boutique__request-head">
+                <h3 tabIndex="-1">{copy.sentTitle}</h3>
+                <p>{copy.sentBefore}<strong className="boutique__sent-address">{requestForm.email}</strong>{copy.sentAfter}</p>
+                <p>{copy.sentHint}</p>
+              </div>
+
+              <div className="boutique__request-actions">
+                <button type="button" className="boutique__secondary-action" onClick={() => goToStep('details')}>
+                  {copy.changeEmail}
+                </button>
+                <button type="button" className="boutique__primary-action" onClick={closeCart}>
+                  {copy.done}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {activeStep === 'details' && !isSent ? (
             <form className="boutique__request-form boutique__step-panel" onSubmit={handleRequestSubmit}>
               <div className="boutique__request-head">
                 <h3 tabIndex="-1">{copy.requestTitle}</h3>
@@ -628,37 +684,37 @@ const BoutiquePage = ({ lang = 'fr' }) => {
               <div className="boutique__request-grid boutique__request-grid--two">
                 <label>
                   <span>{copy.fieldFirstName}</span>
-                  <input autoComplete="given-name" required value={requestForm.firstName} onChange={(event) => handleRequestField('firstName', event.target.value)} />
+                  <input autoComplete="given-name" required maxLength="120" value={requestForm.firstName} onChange={(event) => handleRequestField('firstName', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldLastName}</span>
-                  <input autoComplete="family-name" required value={requestForm.lastName} onChange={(event) => handleRequestField('lastName', event.target.value)} />
+                  <input autoComplete="family-name" required maxLength="120" value={requestForm.lastName} onChange={(event) => handleRequestField('lastName', event.target.value)} />
                 </label>
               </div>
 
               <div className="boutique__request-grid boutique__request-grid--two">
                 <label>
                   <span>{copy.fieldEmail}</span>
-                  <input type="email" autoComplete="email" required value={requestForm.email} onChange={(event) => handleRequestField('email', event.target.value)} />
+                  <input type="email" autoComplete="email" required maxLength="200" value={requestForm.email} onChange={(event) => handleRequestField('email', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldPhone}</span>
-                  <input type="tel" autoComplete="tel" value={requestForm.phone} onChange={(event) => handleRequestField('phone', event.target.value)} />
+                  <input type="tel" autoComplete="tel" maxLength="60" value={requestForm.phone} onChange={(event) => handleRequestField('phone', event.target.value)} />
                 </label>
               </div>
 
               <div className="boutique__request-grid boutique__request-grid--three">
                 <label>
                   <span>{copy.fieldCity}</span>
-                  <input autoComplete="address-level2" value={requestForm.city} onChange={(event) => handleRequestField('city', event.target.value)} />
+                  <input autoComplete="address-level2" maxLength="120" value={requestForm.city} onChange={(event) => handleRequestField('city', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldPostalCode}</span>
-                  <input autoComplete="postal-code" required value={requestForm.postalCode} onChange={(event) => handleRequestField('postalCode', event.target.value)} />
+                  <input autoComplete="postal-code" required maxLength="20" value={requestForm.postalCode} onChange={(event) => handleRequestField('postalCode', event.target.value)} />
                 </label>
                 <label>
                   <span>{copy.fieldCountry}</span>
-                  <input autoComplete="country-name" required value={requestForm.country} onChange={(event) => handleRequestField('country', event.target.value)} />
+                  <input autoComplete="country-name" required maxLength="120" value={requestForm.country} onChange={(event) => handleRequestField('country', event.target.value)} />
                 </label>
               </div>
 
@@ -666,25 +722,38 @@ const BoutiquePage = ({ lang = 'fr' }) => {
                 <span>{copy.fieldNotes}</span>
                 <textarea
                   rows="4"
+                  maxLength="2000"
                   value={requestForm.notes}
                   onChange={(event) => handleRequestField('notes', event.target.value)}
                 />
               </label>
 
+              {/* Trap for bots, hidden from everyone else */}
+              <div hidden>
+                <input type="text" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true" value={website} onChange={(event) => setWebsite(event.target.value)} />
+              </div>
+
               <p className="boutique__request-hint">{copy.requestHint}</p>
 
+              <div role="alert">
+                {status === 'error' ? (
+                  <p className="boutique__error">
+                    {copy.errorBefore}<a href={mailto}>{copy.errorMail}</a>{copy.errorMiddle}<Link to="/contact">{copy.errorCall}</Link>.
+                  </p>
+                ) : null}
+              </div>
+
               <div className="boutique__request-actions">
-                <button type="button" className="boutique__secondary-action" onClick={() => goToStep('procedure')}>
+                <button type="button" className="boutique__secondary-action" disabled={status === 'sending'} onClick={() => goToStep('procedure')}>
                   {copy.backButton}
                 </button>
 
-                <button type="submit" className="boutique__primary-action" disabled={!cartDetailed.length}>
-                  {copy.requestButton}
+                <button type="submit" className="boutique__primary-action" disabled={status === 'sending'}>
+                  {status === 'sending' ? copy.sending : copy.requestButton}
                 </button>
               </div>
             </form>
           ) : null}
-          <p className="boutique__notice" role="status">{notice}</p>
         </div>
       </dialog>
     </>

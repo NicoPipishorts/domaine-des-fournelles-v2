@@ -60,7 +60,7 @@ Variables serveur :
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SUPABASE_WINE_BUCKET` (`wines` par défaut)
 - `ADMIN_ALLOWED_EMAILS`
-- `RESEND_API_KEY` : envoi des messages du formulaire de contact
+- `RESEND_API_KEY` : envoi des messages du formulaire de contact et des demandes de commande
 - `ORDER_FROM_EMAIL` : expéditeur, sur un domaine vérifié dans Resend
 - `ORDER_NOTIFY_EMAIL` : destinataire (par défaut, l'e-mail de la page Contact)
 
@@ -80,7 +80,7 @@ Dans l'éditeur SQL de Supabase, exécutez :
 
 Ce script :
 
-- crée la table `public.wines`
+- crée les tables `public.wines`, `public.site_content` et `public.order_requests`
 - active la `RLS`
 - autorise la lecture publique des produits
 - ajoute aussi les colonnes évolutives comme `price`, `bottle_image_path` et `title_image_path`

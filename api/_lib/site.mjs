@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { env } from './env.mjs';
-import { siteContentDefaults } from '../../src/content/site.js';
+import { contactPageDefault, siteContentDefaults } from '../../src/content/site.js';
 
 const supabaseAdmin = env.supabaseUrl && env.supabaseServiceRoleKey
   ? createClient(env.supabaseUrl, env.supabaseServiceRoleKey, {
@@ -35,7 +35,7 @@ const deepMerge = (base, overrides) => {
   return overrides ?? base;
 };
 
-function getAdminClient() {
+export function getAdminClient() {
   if (!supabaseAdmin) {
     throw new Error('Missing Supabase service role configuration.');
   }
@@ -108,4 +108,10 @@ export async function seedSiteContentFromDefaults() {
     accumulator[row.content_key] = deepMerge(siteContentDefaults[row.content_key], row.content_value);
     return accumulator;
   }, {});
+}
+
+// The address the estate set in the admin, the one shown on the site
+export async function getEstateEmail() {
+  const content = await fetchSiteContent().catch(() => null);
+  return content?.contact_page?.left?.email || contactPageDefault.left.email;
 }

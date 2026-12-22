@@ -70,3 +70,18 @@ on public.site_content
 for select
 to anon, authenticated
 using (true);
+
+create table if not exists public.order_requests (
+  id uuid primary key default gen_random_uuid(),
+  token uuid not null unique default gen_random_uuid(),
+  status text not null default 'pending' check (status in ('pending', 'confirmed')),
+  lang text not null default 'fr',
+  customer jsonb not null,
+  items jsonb not null,
+  created_at timestamptz not null default now(),
+  confirmed_at timestamptz
+);
+
+-- No policy on purpose: customers' details are only read and written by the
+-- Vercel functions, with the secret key.
+alter table public.order_requests enable row level security;

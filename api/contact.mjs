@@ -1,14 +1,7 @@
 import { env } from './_lib/env.mjs';
 import { buildContactEmail } from './_lib/contact.mjs';
 import { buildContactReplyEmail, sendEmail } from './_lib/emails.mjs';
-import { fetchSiteContent } from './_lib/site.mjs';
-import { contactPageDefault } from '../src/content/site.js';
-
-// The address the estate set in the admin, the one shown on the site
-const getEstateEmail = async () => {
-  const content = await fetchSiteContent().catch(() => null);
-  return content?.contact_page?.left?.email || contactPageDefault.left.email;
-};
+import { getEstateEmail } from './_lib/site.mjs';
 
 const json = (payload, status = 200) => Response.json(payload, { status });
 

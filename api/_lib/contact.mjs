@@ -1,6 +1,8 @@
 import { contactMessageHtml } from './emails.mjs';
 
-const line = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+export const line = (value, max) => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+export const isEmail = (value) => /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(value);
 
 // Returns { error } or { email } (what to send to the estate).
 export function buildContactEmail(payload) {
@@ -9,7 +11,7 @@ export function buildContactEmail(payload) {
   const tel = line(payload?.tel, 60);
   const message = String(payload?.message ?? '').trim().slice(0, 5000);
 
-  if (!name || !message || !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/.test(email)) {
+  if (!name || !message || !isEmail(email)) {
     return { error: 'Name, a valid email and a message are required.' };
   }
 
