@@ -20,7 +20,7 @@ export const titles = {
 export const sharedPages = [
   {
     path: '', image: 'accueil', title: titles.hero.fr,
-    description: 'Vignerons à Saint-Lager, dans le Beaujolais : Brouilly, Côte de Brouilly, rosé et blanc de Gamay. Découvrez nos vins et préparez votre commande.',
+    description: 'Vigneron à Saint-Lager, dans le Beaujolais : Brouilly, Côte de Brouilly, rosé et blanc de Gamay. Découvrez nos vins et préparez votre commande.',
   },
   {
     path: 'domaine', image: 'domaine', title: titles.domaine.fr,
@@ -40,7 +40,7 @@ export const sharedPages = [
   },
   {
     path: 'contact', image: 'contact', title: titles.contact.fr,
-    description: 'Écrivez au Domaine des Fournelles ou appelez les vignerons. 137 Montée de Godefroy, 69220 Saint-Lager, dans le Beaujolais.',
+    description: 'Écrivez au Domaine des Fournelles ou appelez le vigneron. 137 Montée de Godefroy, 69220 Saint-Lager, dans le Beaujolais.',
   },
   ...wines.map(wineForPage).map((wine) => ({
     path: `vins/${wine.slug}`,

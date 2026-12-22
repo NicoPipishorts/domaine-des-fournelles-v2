@@ -15,7 +15,7 @@ import IconBoutique from '../../assets/icons/boutique-w.png';
 const copy = {
   fr: {
     logo: 'Découvrir le Domaine des Fournelles',
-    title: 'Vignerons à Saint-Lager',
+    title: 'Vigneron à Saint-Lager',
     text: 'Brouilly et Côte de Brouilly',
     wines: 'Découvrir nos vins',
     order: 'Commander',
@@ -24,7 +24,7 @@ const copy = {
   },
   en: {
     logo: 'Discover Domaine des Fournelles',
-    title: 'Winegrowers in Saint-Lager, Beaujolais',
+    title: 'Winegrower in Saint-Lager, Beaujolais',
     text: 'Brouilly and Côte de Brouilly',
     wines: 'Discover our wines',
     order: 'Order',
