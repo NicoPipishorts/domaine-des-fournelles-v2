@@ -8,8 +8,7 @@ import PisarLink from './PisarLink';
 
 // -- IMPORT ASSETS
 import './styles.scss';
-import { contactPageDefault } from '../../content/site';
-import { fetchSiteContent } from '../../supabase/site';
+import { fetchSiteContent, publishedSiteContent } from '../../supabase/site';
 
 const DIRECTIONS_URL = 'https://www.google.com/maps/dir/?api=1&destination=46.10987668364198,4.6699302204054645';
 
@@ -48,7 +47,7 @@ const Field = ({ label, note, children }) => (
 );
 
 const ContactPage = ({ lang }) => {
-  const [content, setContent] = useState(contactPageDefault);
+  const [content, setContent] = useState(() => publishedSiteContent('contact_page'));
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState('idle'); // idle, sending, sent, error
 

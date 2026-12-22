@@ -1,5 +1,7 @@
 import { existsSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build, defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { sharedPages } from './src/content/pages';
 
@@ -47,21 +49,94 @@ const pageHtml = (html, { path, image, title, description }, address) => {
   );
 };
 
-// One index.html per page, each with its own title, description and share image,
-// and the sitemap. For the other addresses, the home page's without an official
-// address: app.html for the admin and a wine added there (rewrites in
+// The texts saved in the admin, as they are now: public ones, read with the
+// site's public key. Without them (no network, no key), the ones on file.
+const readPublished = async (mode) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_');
+  const read = async (query) => {
+    const response = await fetch(`${env.VITE_SUPABASE_URL}/rest/v1/${query}`, {
+      headers: { apikey: env.VITE_SUPABASE_PUBLISHABLE_KEY },
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Supabase answered ${response.status}`);
+    }
+
+    return response.json();
+  };
+
+  try {
+    const [wines, site] = await Promise.all([
+      read('wines?select=*&order=order_index'),
+      read('site_content?select=content_key,content_value'),
+    ]);
+
+    return { wines, site: Object.fromEntries(site.map((row) => [row.content_key, row.content_value])) };
+  } catch (error) {
+    console.warn(`The pages get the texts on file, not the admin's: ${error.message}`);
+    return { wines: [], site: {} };
+  }
+};
+
+let published = { wines: [], site: {} };
+
+// "virtual:published": those texts, for the pages to start with. Empty in development.
+const publishedTexts = {
+  name: 'published-texts',
+  resolveId: (id) => (id === 'virtual:published' ? `\0${id}` : null),
+  load: (id) => (id === '\0virtual:published' ? `export default ${JSON.stringify(published)}` : null),
+};
+
+const plugins = [react(), publishedTexts];
+
+// src/prerender.jsx, built to run here
+const loadRender = async (mode) => {
+  const outDir = resolve('node_modules/.page-text');
+
+  await build({
+    configFile: false,
+    logLevel: 'warn',
+    mode,
+    plugins,
+    ssr: { noExternal: true },
+    build: { ssr: 'src/prerender.jsx', outDir, emptyOutDir: true, copyPublicDir: false },
+  });
+
+  return (await import(pathToFileURL(`${outDir}/prerender.mjs`))).render;
+};
+
+const withText = (html, render, path) => {
+  const text = render(path);
+
+  if (!text.includes('<h1')) {
+    throw new Error(`The page /${path} has no text`);
+  }
+
+  return replaceOnce(html, /<div id="root"><\/div>/, text);
+};
+
+// One index.html per page, each with its own text, title, description and share image,
+// and the sitemap. For the other addresses, the home page's without the text or an
+// official address: app.html for the admin and a wine added there (rewrites in
 // vercel.json), 404.html for the unknown ones, which Vercel sends as "not found".
 const sharePages = {
   name: 'share-pages',
+  apply: 'build',
   enforce: 'post',
-  generateBundle(_options, bundle) {
+  async configResolved({ mode }) {
+    sharePages.mode = mode;
+    published = await readPublished(mode);
+  },
+  async generateBundle(_options, bundle) {
     const { source } = bundle['index.html'];
+    const render = await loadRender(sharePages.mode);
 
     const emit = (fileName, content) => this.emitFile({ type: 'asset', fileName, source: content });
     const addresses = sharedPages.map((page) => `${SITE}/${page.path}`);
 
     sharedPages.forEach((page, index) => {
-      const html = pageHtml(source, page, addresses[index]);
+      const html = withText(pageHtml(source, page, addresses[index]), render, page.path);
 
       if (page.path) {
         emit(`${page.path}/index.html`, html);
@@ -82,7 +157,7 @@ const sharePages = {
 };
 
 export default defineConfig({
-  plugins: [react(), sharePages],
+  plugins: [...plugins, sharePages],
   build: {
     outDir: 'build',
   },

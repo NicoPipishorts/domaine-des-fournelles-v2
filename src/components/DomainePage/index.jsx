@@ -8,8 +8,8 @@ import PageLogo from '../App/PageLogo';
 
 // -- IMPORT ASSETS
 import './styles.scss';
-import { domainPageDefault, getDomainParagraphEntries } from '../../content/site';
-import { fetchSiteContent } from '../../supabase/site';
+import { getDomainParagraphEntries } from '../../content/site';
+import { fetchSiteContent, publishedSiteContent } from '../../supabase/site';
 import Image1 from '../../assets/images/DomainePage-1.jpg';
 import Image2 from '../../assets/images/DomainePage-2.jpg';
 import Image3 from '../../assets/images/DomainePage-3.jpg';
@@ -51,7 +51,7 @@ const GalleryImages = [
 ]
 
 const DomainePage = ( { lang } ) => {
-  const [content, setContent] = useState(domainPageDefault);
+  const [content, setContent] = useState(() => publishedSiteContent('domain_page'));
   const paragraphEntries = getDomainParagraphEntries(content.paragraphs);
 
   useEffect(() => {

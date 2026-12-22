@@ -1,3 +1,4 @@
+import published from 'virtual:published';
 import { supabaseClient } from './client';
 import { siteContentDefaults } from '../content/site';
 
@@ -23,6 +24,9 @@ const deepMerge = (base, overrides) => {
 
   return overrides ?? base;
 };
+
+// What a page shows first, before the admin's latest texts arrive
+export const publishedSiteContent = (contentKey) => deepMerge(siteContentDefaults[contentKey], published.site[contentKey]);
 
 export async function fetchSiteContent(contentKey) {
   const fallback = siteContentDefaults[contentKey];

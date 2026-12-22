@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
+import published from 'virtual:published';
 
 import { wines as fallbackWines } from '../../content/wines';
 import { localBottleImagesByBottle } from '../../content/wines/assets';
 import { wineForPage } from '../../content/wines/pages';
-import { fetchPublicWines, hasSupabaseWineReadConfig } from '../../supabase/wines';
+import { fetchPublicWines, hasSupabaseWineReadConfig, normalizeSupabaseWine } from '../../supabase/wines';
 
 const prepare = (wines) => wines.map((wine) => ({
   ...wineForPage(wine),
   image: wine.bottleImageUrl || localBottleImagesByBottle[wine.bottle],
 }));
 
-// The wines on file straight away, then the ones from the admin.
+const firstWines = prepare(published.wines.length ? published.wines.map(normalizeSupabaseWine) : fallbackWines);
+
+// The wines as they were when the site was published, then the ones from the admin.
 // loaded: the list is final, so a wine missing from it does not exist.
 const useWines = () => {
-  const [state, setState] = useState({ wines: prepare(fallbackWines), loaded: !hasSupabaseWineReadConfig });
+  const [state, setState] = useState({ wines: firstWines, loaded: !hasSupabaseWineReadConfig });
 
   useEffect(() => {
     let ignore = false;

@@ -10,7 +10,7 @@ import RideForm from './RideForm';
 // -- IMPORT ASSETS
 import './styles.scss';
 import { visitsPageDefault } from '../../content/site';
-import { fetchSiteContent } from '../../supabase/site';
+import { fetchSiteContent, publishedSiteContent } from '../../supabase/site';
 import IconVisits from '../../assets/icons/visits-w.svg';
 import ImageHero from '../../assets/images/DomainePage-9.jpg';
 import ImageVines from '../../assets/images/DomainePage-10.jpg';
@@ -54,7 +54,7 @@ const labels = {
 
 const VisitsPage = ({ lang }) => {
 
-  const [content, setContent] = useState(visitsPageDefault);
+  const [content, setContent] = useState(() => publishedSiteContent('visits_page'));
 
   useEffect(() => {
     let ignore = false;
