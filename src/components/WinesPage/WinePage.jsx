@@ -41,6 +41,7 @@ const WinePage = ({ lang }) => {
   useEffect(() => {
     [previous, next].forEach((neighbour) => {
       new Image().src = neighbour.image;
+      new Image().src = neighbour.logo;
     });
   }, [previous.image, next.image]);
 
@@ -162,7 +163,7 @@ const WinePage = ({ lang }) => {
             <img className="winepage__bottle" src={wine.image} alt={labels.bottleAlt[lang](name)} />
 
             <div className="winepage__intro">
-              <h1>{name}</h1>
+              <h1>{wine.logo ? <img className="winepage__name" src={wine.logo} alt={name} /> : name}</h1>
               <p>{wine.tagline[lang]}</p>
               {wine.intro[lang] ? <p className="winepage__short">{wine.intro[lang]}</p> : null}
               <Link className="cta cta--wine" to={`/boutique#${wine.bottle}`}>
