@@ -1,3 +1,4 @@
+import { isBot } from './_lib/bots.mjs';
 import { env } from './_lib/env.mjs';
 import { buildContactEmail } from './_lib/contact.mjs';
 import { buildContactReplyEmail, sendEmail } from './_lib/emails.mjs';
@@ -13,6 +14,10 @@ export async function POST(request) {
     return json({ ok: true });
   }
 
+  if (await isBot()) {
+    return json({ error: 'Automated message refused.' }, 403);
+  }
+
   const { email, error } = buildContactEmail(payload);
 
   if (error) {
@@ -26,7 +31,6 @@ export async function POST(request) {
 
   const estateEmail = await getEstateEmail();
 
-  // ponytail: no rate limit, only the honeypot. Add Turnstile if spam shows up.
   try {
     // ORDER_NOTIFY_EMAIL sends the messages elsewhere, for tests. Visitors never
     // see it: they reply to the estate.

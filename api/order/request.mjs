@@ -1,3 +1,4 @@
+import { isBot } from '../_lib/bots.mjs';
 import { env } from '../_lib/env.mjs';
 import { buildConfirmationRequestEmail, sendEmail } from '../_lib/emails.mjs';
 import { buildOrder, fetchWinesOnSale, saveOrder } from '../_lib/orders.mjs';
@@ -13,7 +14,10 @@ export async function POST(request) {
     return json({ ok: true });
   }
 
-  // ponytail: no rate limit, only the honeypot, as in the contact form
+  if (await isBot()) {
+    return json({ error: 'Automated request refused.' }, 403);
+  }
+
   try {
     const { order, error } = buildOrder(payload, await fetchWinesOnSale());
 
