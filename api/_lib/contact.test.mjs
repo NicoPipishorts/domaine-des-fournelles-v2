@@ -30,3 +30,12 @@ test('what a visitor types cannot add HTML to the email', () => {
   assert.doesNotMatch(email.html, /<b>x|<img src=x/);
   assert.match(email.html, /a<br>&lt;img src=x/);
 });
+
+test('random letters are refused, short real messages are not', () => {
+  for (const message of ['sqnjutoKJnALIxegmPG', 'QwErTyUiOpAsDf', ' hXkPqRzLmNoWvB\n']) {
+    assert.ok(buildContactEmail({ ...valid, message }).error, message);
+  }
+  for (const message of ['Dégustation', 'RENSEIGNEMENTS', 'Rappelez-moi', 'PifPafBoom', 'DomaineDesFournelles', 'https://www.McDonaldTraiteurLyon.fr', 'Bonjour, je cherche un Brouilly']) {
+    assert.ok(buildContactEmail({ ...valid, message }).email, message);
+  }
+});
