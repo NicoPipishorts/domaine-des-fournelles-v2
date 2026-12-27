@@ -698,6 +698,10 @@
       right: auto;
       left: 1rem;
       bottom: calc(var(--navbar-bottom) + 1rem);
+      transition: transform .4s cubic-bezier(.3, 0, .1, 1);
+
+      // follows the menu when it leaves
+      .menu-away & { transform: translateY(calc(var(--navbar-bottom) - env(safe-area-inset-bottom, 0px))); }
     }
 
     &__request-grid--two {

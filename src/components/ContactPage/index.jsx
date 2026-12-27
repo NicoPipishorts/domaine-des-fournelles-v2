@@ -1,9 +1,10 @@
 // -- IMPORT NPM
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // --  IMPORT COMPONENTS
 import NavBar from '../NavBar';
 import PageLogo from '../App/PageLogo';
+import MailAway from './MailAway';
 import PisarLink from './PisarLink';
 
 // -- IMPORT ASSETS
@@ -50,6 +51,15 @@ const ContactPage = ({ lang }) => {
   const [content, setContent] = useState(() => publishedSiteContent('contact_page'));
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState('idle'); // idle, sending, sent, error
+  const formSection = useRef(null);
+
+  // The form gives its place to a much shorter message
+  useEffect(() => {
+    if (status === 'sent') {
+      formSection.current.focus({ preventScroll: true });
+      formSection.current.scrollIntoView({ block: 'center' });
+    }
+  }, [status]);
 
   useEffect(() => {
     let ignore = false;
@@ -137,16 +147,11 @@ const ContactPage = ({ lang }) => {
             <a href={`mailto:${left.email}`}>{left.email}</a>
           </p>
 
-          <p className="contactpage__credit">
-            {lang === 'fr' ? 'Site réalisé par' : 'Website by'}{' '}
-            <PisarLink />
-          </p>
-
         </section>
 
-        <section className="contactpage__col-right">
+        <section className="contactpage__col-right" ref={formSection} tabIndex="-1">
 
-          <h2>{labels.info1[lang]}</h2>
+          {status === 'sent' ? <MailAway /> : <h2>{labels.info1[lang]}</h2>}
 
           <div role="status">
             {status === 'sent' ? <p className="contactpage__sent">{labels.thanks[lang]}</p> : null}
@@ -203,6 +208,11 @@ const ContactPage = ({ lang }) => {
       <a className="contactpage__map" href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
         <span>{text.directions}<span className="visually-hidden"> ({text.newTab})</span></span>
       </a>
+
+      <footer className="contactpage__credit">
+        {lang === 'fr' ? 'Site réalisé par' : 'Website by'}{' '}
+        <PisarLink />
+      </footer>
 
     </main>
 

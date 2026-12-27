@@ -16,7 +16,7 @@ const PisarLink = () => {
         observer.disconnect();
         play();
       }
-    }, { rootMargin: '0px 0px -15%', threshold: 1 }); // clear of the phones' bottom menu
+    }, { threshold: 1 });
 
     observer.observe(link.current);
 

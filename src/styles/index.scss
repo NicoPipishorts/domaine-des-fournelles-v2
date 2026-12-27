@@ -34,7 +34,7 @@ html, body {
   @media only screen and (max-height: 450px) { --navbar-side: 4.4rem; }
 
   @media #{vars.$bottom-navbar} {
-    --navbar-bottom: calc(4.8rem + env(safe-area-inset-bottom, 0px));
+    --navbar-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
     --page-left: 1.4rem;
     --navbar-side: 0px;
   }

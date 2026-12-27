@@ -1,0 +1,49 @@
+@use "../../styles/vars";
+
+.mail-away {
+  display: block;
+  width: min(100%, 22rem);
+  margin: 0 auto;
+  overflow: visible;
+
+  &__way { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 5 7; opacity: .55; }
+
+  &__flight { offset-distance: 100%; offset-rotate: 0deg; }
+  &__envelope { transform: rotate(-16deg) scale(.42); }
+
+  &__inside { fill: #b5651a; }
+  &__pocket { fill: vars.$color-yellow; }
+  &__flap { fill: #d47a22; transform-origin: 0 -40px; }
+  &__flap--open { fill: #b5651a; transform: scaleY(0); }
+  &__seal { fill: vars.$color-red; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &__envelope { animation: mail-envelope 2.9s both; }
+    &__letter { animation: mail-letter .55s .3s cubic-bezier(.5, 0, .3, 1) both; }
+    &__flap--open { animation: mail-flap-open .14s .85s ease-in both; }
+    &__flap--closed { animation: mail-flap-closed .2s .99s ease-out both; }
+    &__seal { animation: mail-seal .35s 1.15s cubic-bezier(.3, 1.8, .5, 1) both; }
+    &__flight { animation: mail-flight 1.35s 1.55s cubic-bezier(.5, 0, .35, 1) both; }
+    &__reveal { stroke-dasharray: 1; animation: mail-reveal 1.35s 1.55s cubic-bezier(.5, 0, .35, 1) both; }
+
+    & + [role="status"] { animation: mail-thanks .6s 2.3s ease-out both; }
+  }
+}
+
+@keyframes mail-envelope {
+  0% { transform: translateY(14px) scale(.8); opacity: 0; }
+  9% { transform: none; opacity: 1; }
+  46% { transform: none; }
+  // it gathers itself before leaving
+  54% { transform: rotate(7deg) scale(1.04, .94); }
+  70% { transform: rotate(-12deg) scale(.8); }
+  85% { transform: rotate(10deg) scale(.58); }
+  100% { transform: rotate(-16deg) scale(.42); }
+}
+@keyframes mail-letter { from { transform: translateY(-58px); } to { transform: none; } }
+@keyframes mail-flap-open { from { transform: none; } to { transform: scaleY(0); } }
+@keyframes mail-flap-closed { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes mail-seal { from { transform: scale(0); } to { transform: none; } }
+@keyframes mail-flight { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes mail-reveal { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mail-thanks { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
