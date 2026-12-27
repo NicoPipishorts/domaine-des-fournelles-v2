@@ -56,14 +56,29 @@
     text-underline-offset: .2em;
   }
 
+  // the last line of the page, on the black of the menu
   &__credit {
+    box-sizing: border-box;
+    width: 100%;
+    padding: .9rem 1rem;
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: .5rem;
+    background-color: vars.$color-black;
     font-size: .8rem;
 
-    a { display: flex; align-items: center; gap: .4rem; opacity: .8; transition: opacity .2s; }
+    a {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      color: inherit;
+      text-underline-offset: .2em;
+      opacity: .85;
+      transition: opacity .2s;
+    }
+
     a:hover { opacity: 1; }
   }
 
@@ -73,9 +88,12 @@
 
   }
 
+  &__col-right:focus { outline: none !important; box-shadow: none !important; }
+
   &__sent {
     font-size: 1.6rem !important;
-    font-weight: 500 !important;
+    font-weight: 300 !important;
+    text-align: center;
   }
 
   &__error {
@@ -203,6 +221,7 @@
 }
 
 @import './responsive.scss';
+@import './mailAway.scss';
 .pisar-logo {
   width: 1.8rem;
   height: auto;

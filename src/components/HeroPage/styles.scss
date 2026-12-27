@@ -139,12 +139,22 @@
 @keyframes hero-arrow { 50% { transform: translateX(.35rem) rotate(45deg); } }
 
 // The wine that is poured over the page (pourWine.js)
+// On the page, not fixed: iPhones cut what is fixed above their floating address
+// bar, but show the page behind it.
 .hero-wine {
   z-index: 1000;
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100vh;
   height: 100lvh;
+
+  // down to the edge of the glass, under the browser's bar
+  @media (hover: none) and (pointer: coarse) { height: calc(100lvh + 6rem); }
 }
+
+// The browser paints the strips around the page, such as behind the clock, with
+// the page's own background
+html, body { transition: background-color .25s; }
+.wine-full, .wine-full body { background-color: #6b1226; }

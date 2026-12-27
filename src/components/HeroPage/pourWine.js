@@ -117,6 +117,8 @@ const pourWine = (onFull) => {
       TONES.forEach((tone, index) => leave(time - full - (TONES.length - 1 - index) * LAG, tone));
     }
 
+    document.documentElement.classList.toggle('wine-full', time > FALL + 0.15 && time < full + 0.2);
+
     if (time >= full && !changed) {
       changed = true;
       onFull();
